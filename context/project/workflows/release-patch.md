@@ -75,14 +75,26 @@ fix for the patch is merged, the mock's `release/X.Y` holds every mock change it
 
 `P` is one more than the highest patch on the line (`git tag -l 'vX.Y.*'`, `vX.Y.0` counting as `0`). Open the cut
 commit `X.Y.P` against `release/X.Y` by [release.md § The cut commit](./release.md#the-cut-commit), from a branch whose
-name the mock does not carry, so its upper tiers prove against the mock's `release/X.Y`.
+name the mock does not carry, so its upper tiers prove against the mock's `release/X.Y`. Once it lands, read whether the
+landed cut commit that `blizzard`'s tag will peel to is marked, by
+[release.md § A marked tree](./release.md#a-marked-tree): that decides step 6's path.
 
 ## 6. Tag and confirm
 
-Tag `vX.Y.P` by [release.md § Tag and watch](./release.md#tag-and-watch): the mock's at its `release/X.Y` tip first,
-`blizzard`'s at the landed cut commit last. Its `release` run is the full suite. Then
-[§ Confirm the cut](./release.md#confirm-the-cut); for a line below the highest stable version, also confirm `latest`
-did not move — `vX.Y.P` is not the release marked latest
+**Unmarked.** Tag `vX.Y.P` by [release.md § Tag and watch](./release.md#tag-and-watch): the mock's at its `release/X.Y`
+tip first, `blizzard`'s at the landed cut commit last. Its `release` run is the full suite.
+
+**Marked.** The patch is a candidate first; the line's minor train and its bake do not apply. Tag `vX.Y.P-rc.N` (`N`
+counting from 1) by [release.md § Tag and watch](./release.md#tag-and-watch), the mock's at its `release/X.Y` tip first
+and `blizzard`'s at the landed cut commit last. Confirm the candidate by
+[§ Confirm the cut](./release.md#confirm-the-cut) through its last client install, `blizzard:manual-release-verify`
+included. Then sign `vX.Y.P` on the same two commits by
+[release.md § Promoting a candidate](./release.md#promoting-a-candidate) — no wait. A candidate that fails is never
+promoted: fix it on the line and cut `vX.Y.P-rc.(N+1)`, by [release.md § A red run](./release.md#a-red-run). A marked
+patch's stable tag with no green candidate on its commit is refused by the `release` run's `proof`.
+
+Then [§ Confirm the cut](./release.md#confirm-the-cut) for `vX.Y.P` itself; for a line below the highest stable version,
+also confirm `latest` did not move — `vX.Y.P` is not the release marked latest
 (`gh release list --repo paul-gross/blizzard --json tagName,isLatest`).
 
 ## 7. Move the instance
@@ -100,3 +112,5 @@ When the instance runs a release on line `X.Y` — the version the hub reports, 
   line's branch ([release-train.md](./release-train.md#2-cut-the-next-candidate)) alone — or open `blizzard`'s before
   the mock's branch exists.
 - Tag a patch whose cut pull request's run is not green, or push `blizzard`'s tag before the mock's.
+- Tag a marked commit's `vX.Y.P` before its candidate is confirmed, or substitute the full suite or a full crash sweep
+  for that candidate — only an unmarked patch with no matching candidate is proven by its own run.

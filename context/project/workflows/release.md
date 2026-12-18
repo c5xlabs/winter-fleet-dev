@@ -86,6 +86,23 @@ The `v*` tag triggers the `release` workflow: the full verification suite, the w
 multi-arch hub image pushed to GHCR and signed, a GitHub Release with the inventory attached, and last the `verify` job,
 which proves what was published; `docs/ci.md` owns the release workflow's jobs.
 
+### A marked tree
+
+A tree whose root carries `fleet-cli-release.toml` is **marked**: its release also builds the Fleet clients natively,
+publishes them with the services and installs each from the release page. Read it off the landed cut commit that
+`blizzard`'s tag peels to — never a pull request's branch tip — which is the commit the `release` workflow reads:
+
+```bash
+git cat-file -e <sha>:fleet-cli-release.toml && echo marked || echo unmarked
+```
+
+Whether any tree can be marked yet is the `blizzard` repo's `docs/ci.md` § Releasing the native clients'. An unmarked
+tree follows this procedure as it stood before the clients. A marked tree changes three things here: its stable tags,
+patches included, are always promotions of a candidate on the same commit ([release-patch.md](./release-patch.md)); its
+run is confirmed through the last client install, not through `verify` (§ Confirm the cut); and its red run has more
+ways to fail (§ A red run). The `blizzard` repo's `docs/ci.md` § Releasing the native clients owns the jobs a marked run
+must pass.
+
 ## Promoting a candidate
 
 When a candidate is promoted, and what must hold before it is, is the train's ([release-train.md](./release-train.md)).
@@ -101,11 +118,19 @@ test "$(git rev-list -n1 v0.2.0-rc.1)" = "$(git rev-parse HEAD)" && git tag -s v
 promotion writes no cut commit: `pyproject.toml` already names the stable version, and the notes were final at the
 candidate.
 
+On a marked tree, promote only the newest candidate whose run was confirmed through its last client install (§ Confirm
+the cut); `docs/ci.md` § Trigger workflows owns what the stable run's proof refuses. The stable run borrows the
+candidate's suite proof but rebuilds, republishes and reinstalls the clients, so confirm it the same way.
+
 ## Confirm the cut
 
 - Watch the `release.yml` run to green through `verify`, not only through `publish` (`blizzard:ci`) — `verify` is the
   confirmation of the signatures, attestations, bills of materials, checksums, and the install from the release page —
   then confirm the Release and its attached wheel: `gh release view v0.2.0-rc.1 --repo paul-gross/blizzard`.
+- On a marked tree, watch on through the four `client-install (<target>)` jobs, the run's last. Collect the run's
+  install records from its job summaries and hold them to `fleet-cli:release-evidence`
+  (`blizzard-context:/verification/blizzard/commands/fleet-cli.md`), which owns the records a marked tag owes; the cut
+  is not confirmed until that evidence is complete.
 - Run `scripts/verify-release.sh v0.2.0-rc.1` once from outside GitHub's runners (`blizzard:manual-release-verify`), so
   a verifier that shares nothing with the run that built the release proves it too. The script and `docs/ci.md` own what
   it checks.
@@ -127,6 +152,23 @@ candidate.
   candidate set aside ([release-train.md](./release-train.md#1-promote-or-set-aside)) — a first line opening
   `**Set aside.**`, the rest of the body as published.
 
+## Before the repository moves
+
+`epic:winter-rebrand/repository-migration` moves `paul-gross/blizzard` and its releases to `c5xlabs/winter-fleet`;
+`fleet-cli:release-evidence` owns what the move waits on. The workspace's part is finding the candidates it means and
+settling each:
+
+1. For every version `X.Y.Z` with a `vX.Y.Z-rc.*` tag and no `vX.Y.Z` tag, take its highest-numbered candidate; the
+   lower ones are superseded and hold nothing open. Skip it when its release body opens `**Set aside.**`.
+2. Settle each one left:
+   - the waiting candidate on the line [release-train.md § 0](./release-train.md#0-read-the-state) reads, by
+     [§ 1](./release-train.md#1-promote-or-set-aside) there;
+   - a marked patch's candidate, by [release-patch.md § 6](./release-patch.md#6-tag-and-confirm);
+   - any other — a minor or line the train no longer reads, such as `v0.1.0-rc.1` — by the maintainer's decision to set
+     it aside, prepended to its release body as a first line opening `**Set aside.**` that says so.
+
+The same decision sets aside a marked patch candidate whose fix will not ship on its line.
+
 ## A red run
 
 Repair forward: a further candidate (`-rc.K+1`), or the next patch, each at a cut commit of its own on the branch the
@@ -141,6 +183,17 @@ release's body — immutable releases lock the tag and the attached files, not t
 that replaces it once one exists. A signature that fails to verify always meets that bar; a missing bill of materials
 never does. Then the instance is not moved onto that release, or is moved off it, through
 [release-deploy.md](./release-deploy.md), whose first step already reads the release body.
+
+On a marked tree, never rerun a failed release run or any job in it. The `blizzard` repo's `docs/ci.md` § Releasing the
+native clients owns why, each failure case and its repair; the workspace's part is:
+
+- **Image only** — keep the instance on its current pinned digest and check what `latest` and the `X.Y` tag now point at
+  before any [release-deploy.md](./release-deploy.md) move.
+- **A failed candidate** — never promote it. It is superseded, not set aside: its line waits, as for any red candidate,
+  until a further candidate repairs it —
+  [release-train.md § A further candidate](./release-train.md#a-further-candidate) for a minor's, `vX.Y.P-rc.(N+1)` by
+  [release-patch.md](./release-patch.md) for a patch's. Set-aside stays the train's decision that a minor will have no
+  stable release.
 
 **Don't.** Publish a wheel or image by hand — a build no tag produced is a build no gate proved.
 
