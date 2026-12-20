@@ -35,7 +35,7 @@ operator for setup rather than borrowing a feature-env or source-checkout binary
 
 The commands that act on a host's own installation, such as `host`, `init`, `migrate` and `ingest`, exist only in
 `blizzard`; a command whose `--help` is not marked deprecated is one of them. Run them on a runner host's machine from
-its venv, `<instance dir>/.venv/bin/blizzard` ([fleet-machines.md](./fleet-machines.md) names each).
+its venv, `<instance dir>/.venv/bin/winter-fleet` ([fleet-machines.md](./fleet-machines.md) names each).
 
 The operator CLI and hub must match in **major version**, and also in **minor version when major is `0`**;
 [instance.md](./instance.md#deployed-surface) owns the health probes. Minor-version differences are allowed when major

@@ -167,7 +167,7 @@ BZ_STORYBOOK_PORT = "${WINTER_PORT_BASE+6}"
 # by hand with tools/live-runner-proxy/panel.sh, never by `service up`, so no fleet env reaches it.
 BZ_RUNNER_LIVE_WEB_PORT = "${WINTER_PORT_BASE+7}"
 # The hub URL the runner reconciliation loop points at (same host, band +2). Read by
-# `blizzard runner init`'s scaffold (RunnerConfig, BZ_HUB_URL).
+# `winter-fleet runner init`'s scaffold (RunnerConfig, BZ_HUB_URL).
 BZ_HUB_URL     = "http://127.0.0.1:${BZ_HUB_PORT}"
 # Connection string for the per-env Postgres — interpolates the env's own
 # BZ_PG_PORT (rendered above, already resolved) against the fixed bootstrap
@@ -185,7 +185,7 @@ BZ_FORGE_REPOS_DIR = "${BLIZZARD_MOCK_SCRATCH_ROOT}/${WINTER_ENV}/origins"
 # fixture workspace (bare file:// origins + a real winter workspace), minted by
 # `blizzard-mock-fixture` under the same scratch root (one git truth). Read by
 # runner-host.sh, which declares the env's `[[workspace]]` from these three itself,
-# not through `blizzard runner init`'s scaffold; the runner acquires its inner env
+# not through `winter-fleet runner init`'s scaffold; the runner acquires its inner env
 # pool (BZ_WORKSPACE_ENVS) inside it via `winter ws init`.
 BZ_WORKSPACE_ROOT = "${BLIZZARD_MOCK_SCRATCH_ROOT}/${WINTER_ENV}/workspace"
 BZ_WORKSPACE_ENVS = "e1"          # the provider's static inner env pool (D-062)
@@ -245,7 +245,7 @@ project = "blizzard-mock"
 apply = ["mise trust --quiet", "mise exec -- uv sync"]
 
 # blizzard (P5) is a uv project with an Angular frontend under web/. Sync the
-# Python virtualenv (daemons, CLI, `blizzard-export-openapi`) and install the
+# Python virtualenv (daemons, CLI, `winter-fleet-export-openapi`) and install the
 # frontend node_modules so `mise run gate` / `mise run build` resolve in the
 # worktree. Array form: `uv sync` in the worktree root, then the guarded npm
 # step in web/. Only `uv` is mise-managed here (blizzard's `[tools]` pins uv

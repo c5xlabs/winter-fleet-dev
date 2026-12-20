@@ -53,8 +53,8 @@ at different data.
 
    ```text
    blizzard-infra/scripts/hub-snapshot.sh pull           # the newest; --fresh takes one first
-   blizzard hub init <dest>                              # scaffolds config, migrates the store; never replaces it
-   blizzard hub host --dir <dest> --host 127.0.0.1 --port 4599
+   winter-fleet hub init <dest>                          # scaffolds config, migrates the store; never replaces it
+   winter-fleet hub host --dir <dest> --host 127.0.0.1 --port 4599
    ```
 
    `pull` prints `<dest>` (under `~/.cache/blizzard/hub-snapshots/`) and the hub build that wrote the snapshot — the

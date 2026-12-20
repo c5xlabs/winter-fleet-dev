@@ -16,9 +16,12 @@
 # Runs with cwd at the env's blizzard worktree (the hub service's `cwd`).
 set -eu
 
-uv run blizzard hub init "$BZ_HUB_RUNTIME"
+# A blizzard worktree from before 0.7 names the service command `blizzard`.
+if [ -x .venv/bin/winter-fleet ]; then service=winter-fleet; else service=blizzard; fi
 
-uv run blizzard hub host --dir "$BZ_HUB_RUNTIME" --host 127.0.0.1 --port "$BZ_HUB_PORT" &
+uv run "$service" hub init "$BZ_HUB_RUNTIME"
+
+uv run "$service" hub host --dir "$BZ_HUB_RUNTIME" --host 127.0.0.1 --port "$BZ_HUB_PORT" &
 hub=$!
 trap 'kill "$hub" 2>/dev/null' INT TERM HUP
 

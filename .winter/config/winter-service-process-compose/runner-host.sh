@@ -33,8 +33,11 @@ host_file="${BZ_RUNNER_RUNTIME}/blizzard-host.toml"
 BZ_HARNESS_BINARY="$(cd ../blizzard-mock && pwd)/.venv/bin/mock-claude-code"
 export BZ_HARNESS_BINARY
 
+# A blizzard worktree from before 0.7 names the service command `blizzard`.
+if [ -x .venv/bin/winter-fleet ]; then service=winter-fleet; else service=blizzard; fi
+
 rm -f "${BZ_RUNNER_RUNTIME}/blizzard-runner.toml" "$host_file"
-uv run blizzard runner init --allow-readd "$BZ_RUNNER_RUNTIME"
+uv run "$service" runner init --allow-readd "$BZ_RUNNER_RUNTIME"
 
 sed -i 's/^provider = "anthropic"$/provider = "none"/' "$host_file"
 
@@ -66,4 +69,4 @@ envs = [${envs}]
 base_branch = "${BZ_BASE_BRANCH}"
 EOF
 
-exec uv run blizzard runner host --dir "$BZ_RUNNER_RUNTIME" --host 127.0.0.1 --port "$BZ_RUNNER_PORT"
+exec uv run "$service" runner host --dir "$BZ_RUNNER_RUNTIME" --host 127.0.0.1 --port "$BZ_RUNNER_PORT"

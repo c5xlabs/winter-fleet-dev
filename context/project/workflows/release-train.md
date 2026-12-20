@@ -23,8 +23,8 @@ In both worktrees, `git fetch origin --tags`. Then:
   `git ls-remote --heads origin 'release/*' | sed 's|.*refs/heads/release/||' | sort -V | tail -1`.
 - **Its candidates.** `vX.Y.0-rc.1`, the cut's tag, and `vX.Y.0-rc.K`, the newest — the highest `K`:
   `git tag -l 'vX.Y.0-rc.*' | sort -V | tail -1`.
-- **The window.** `git show origin/master:src/blizzard/wire/window.toml`; an `opening` key means `master` is open for a
-  major, and step 2 is [release-major.md](./release-major.md)'s.
+- **The window.** `git show origin/master:src/winter_fleet/wire/window.toml`; an `opening` key means `master` is open
+  for a major, and step 2 is [release-major.md](./release-major.md)'s.
 
 ## 1. Promote, or set aside
 
@@ -109,12 +109,12 @@ names as 1.0's ([release-major.md](./release-major.md)). Call it `X.N.0` below.
    merge its pull request before opening the cut commit; a tree already folded to the floor it reads leaves nothing to
    merge.
 2. **The line's promises.** Every deprecation due in `X.N` has its removal on `master`, or is postponed, before the cut
-   commit opens. `uv run blizzard-change-notes guide X.N` lists each due one with no retiring removal; each listed one
-   either lands its `(BREAK X.N)` issue ([§ Breaking issues](#breaking-issues)) or gains a `kind: changed` note that
+   commit opens. `uv run winter-fleet-change-notes guide X.N` lists each due one with no retiring removal; each listed
+   one either lands its `(BREAK X.N)` issue ([§ Breaking issues](#breaking-issues)) or gains a `kind: changed` note that
    `postpones` it to a later line, its issue retitled to match. An unreleased deprecation whose `removes-in` is `X.N` or
    earlier would ship and retire in one line: edit its `removes-in` instead. Then dry-run the cut —
-   `uv run blizzard-change-notes cut X.N.0` in a throwaway worktree of `origin/master` — and land a note for any compat
-   finding it says no breaking note names, judged by `blizzard-context:/workflows/judging-a-break.md`.
+   `uv run winter-fleet-change-notes cut X.N.0` in a throwaway worktree of `origin/master` — and land a note for any
+   compat finding it says no breaking note names, judged by `blizzard-context:/workflows/judging-a-break.md`.
 3. **The cut commit**, `X.N.0`, against `master`, by [release.md § The cut commit](./release.md#the-cut-commit).
 4. **Its `push` run is green.** The landed cut commit `<cut>` (`origin/master`'s commit carrying `Release-Cut: X.N.0`):
    `gh run list --repo paul-gross/blizzard --workflow push.yml --commit <cut> --json databaseId,status,conclusion`, then

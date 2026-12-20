@@ -26,7 +26,7 @@ Below, `X` is the outgoing major and `X+1` the one shipping.
 
 Once `X.Y`'s candidate is tagged, on a day the operator picks, check: `date -u +%F` is earlier than `D` minus seven
 days, leaving step 4 its room; `release/X.Y` and its `vX.Y.0-rc.1` exist; and `origin/master`'s
-`src/blizzard/wire/window.toml` has no `opening`. Any of them failing is a stop.
+`src/winter_fleet/wire/window.toml` has no `opening`. Any of them failing is a stop.
 
 Open one pull request to `master` whose only change is `window.toml`: `opening = "X+1"`, and `floor = "X.Y"`. Merge it
 once its `pr` run is green; its `gate / compatibility against supported releases` job admits the raised floor beside

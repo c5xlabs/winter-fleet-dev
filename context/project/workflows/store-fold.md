@@ -2,14 +2,14 @@
 
 **Rule.** A fold replaces both store trees' revisions up to a floor release with one baseline revision each, and lands
 as a pull request merged before the train cuts its candidate. It is an attended step, never a fleet chunk's work: the
-floor is a fact `blizzard-compat` reports, and a fold deletes released history.
+floor is a fact `winter-fleet-compat` reports, and a fold deletes released history.
 
 **Why.** Every supported release carries a revision tree the candidate need not keep rebuilding.
 
 ## Steps
 
-1. **Read the floor.** In the `blizzard` worktree, the `oldest` entry of `uv run blizzard-compat releases --json` is the
-   floor's tag. Never pick it by hand.
+1. **Read the floor.** In the `blizzard` worktree, the `oldest` entry of `uv run winter-fleet-compat releases --json` is
+   the floor's tag. Never pick it by hand.
 2. **Run the tool.** `uv run python scripts/fold_store.py <floor-tag>` with `gh` access (`GH_TOKEN`; `GH_REPO` outside a
    GitHub checkout). It writes each tree's baseline over the floor revision's file, deletes the absorbed revisions and
    the colocated tests that pin them, and leaves every revision above the floor alone. A tree already folded to that

@@ -17,8 +17,8 @@ only on a stable one.
 - Let the cut pull request prove the full suite, including e2e, the full crash sweep, the journey, both container
   smokes, and the upgrade rehearsal. These checks run on the pull request; no separate local tier run is required.
 - For a release that opens a line (`X.Y.0` before 1.0, `X.0.0` after), preview the crossing with
-  `uv run blizzard-change-notes guide <line>` — the `blizzard` repo's `changes/README.md` §Cutting and rendering owns
-  what it reads and refuses.
+  `uv run winter-fleet-change-notes guide <line>` — the `blizzard` repo's `changes/README.md` §Cutting and rendering
+  owns what it reads and refuses.
 
 ## The cut commit
 
@@ -26,18 +26,21 @@ A candidate is tagged at a **cut commit**: the commit that sets `pyproject.toml`
 being cut, carries the `Release-Cut: <X.Y.Z>` trailer, and runs two steps, both of which must pass before it merges:
 
 ```bash
-uv run blizzard-change-notes cut <X.Y.Z>                  # moves changes/unreleased/ into changes/<X.Y.Z>/
-uv run blizzard-flag-lifecycle cut --base origin/<branch> # the branch the cut lands on
+uv run winter-fleet-change-notes cut <X.Y.Z>                  # moves changes/unreleased/ into changes/<X.Y.Z>/
+uv run winter-fleet-flag-lifecycle cut --base origin/<branch> # the branch the cut lands on
 ```
 
+A line older than 0.7 names these tools `blizzard-…` and its package directory `src/blizzard/`; on its branch, read
+every `winter-fleet-…` on this page and [release-train.md](./release-train.md) so.
+
 `cut` also moves each `docs/upgrade.md` section the moved notes name under `## Upgrading to <X.Y.Z>`, and runs
-`blizzard-compat --tag <X.Y.Z>`; a refusal names the offending notes and writes nothing — fix them on the branch, never
-by hand-moving files. A refusal over a compat break no note names is judged by
+`winter-fleet-compat --tag <X.Y.Z>`; a refusal names the offending notes and writes nothing — fix them on the branch,
+never by hand-moving files. A refusal over a compat break no note names is judged by
 `blizzard-context:/workflows/judging-a-break.md` before any note changes. Commit what it moved with the version bump,
 together with the two other files that carry the version: `uv.lock`, which `uv run` re-locks, and the OpenAPI documents,
-re-exported by `uv run blizzard-export-openapi --out-dir openapi` — the gate's OpenAPI drift check fails without them.
-The cut pull request's `flag lifecycle` job re-runs the second step in `cut` mode. `changes/README.md` §Cutting and
-rendering and `docs/ci.md` own both tools' rules. The release workflow's `build` job asserts that the tag and the
+re-exported by `uv run winter-fleet-export-openapi --out-dir openapi` — the gate's OpenAPI drift check fails without
+them. The cut pull request's `flag lifecycle` job re-runs the second step in `cut` mode. `changes/README.md` §Cutting
+and rendering and `docs/ci.md` own both tools' rules. The release workflow's `build` job asserts that the tag and the
 version agree (`scripts/check-version-tag.sh`, which reads the tag with any `-rc.K` suffix removed), failing before
 anything is built.
 
@@ -57,8 +60,8 @@ anything is built.
     (`git rev-parse <sha>^{tree}`) must equal the tree of the pull request head that run proved. The `release/*` ruleset
     requires neither status checks nor an up-to-date branch, so this check is the operator's.
 
-Before tagging, run `uv run blizzard-compat --tag <version>` over the cut commit's tree, the check the release workflow
-runs again at the tag. A failure routes to `blizzard-context:/workflows/judging-a-break.md`.
+Before tagging, run `uv run winter-fleet-compat --tag <version>` over the cut commit's tree, the check the release
+workflow runs again at the tag. A failure routes to `blizzard-context:/workflows/judging-a-break.md`.
 
 ## Tag and watch
 
@@ -143,7 +146,7 @@ candidate's suite proof but rebuilds, republishes and reinstalls the clients, so
   ```bash
   gh run download <release-run-id> --repo paul-gross/blizzard --name compat-breaks --dir <scratch>
   git checkout v0.2.0-rc.1
-  diff <(uv run blizzard-change-notes render v0.2.0-rc.1 --breaks <scratch>/compat-breaks.json) \
+  diff <(uv run winter-fleet-change-notes render v0.2.0-rc.1 --breaks <scratch>/compat-breaks.json) \
        <(gh release view v0.2.0-rc.1 --repo paul-gross/blizzard --json body -q .body)
   ```
 

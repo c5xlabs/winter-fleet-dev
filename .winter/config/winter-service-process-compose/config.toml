@@ -120,7 +120,7 @@ target = "http://localhost:${BZ_RUNNER_PORT}/api/health"
 # Web dev servers — the HMR surface for the two Angular apps, plus the workshop.
 #
 # Each daemon above already serves its app's BUILT bundle from the wheel's package
-# data (src/blizzard/static/<app>, mounted at / by foundation/web.py), so the board
+# data (src/winter_fleet/static/<app>, mounted at / by foundation/web.py), so the board
 # is reachable without these — but only as of the last `mise run web-build`. These
 # two slots add the `ng serve` twins that rebuild on save.
 #

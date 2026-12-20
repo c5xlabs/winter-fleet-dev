@@ -234,7 +234,7 @@ native client, [every host gets it](#the-native-clients) before the hub moves:
    `docs/versioning.md` states: `curl -s https://blizzard.grosscode.net/api/health | jq -r .version`. A runner host
    never runs ahead of its hub.
 2. **Prepare every host.** Fetch the build once, on the orchestrating machine — a release's
-   `blizzard-<version>-py3-none-any.whl` and `blizzard-<version>-requirements.txt` from
+   `winter_fleet-<version>-py3-none-any.whl` and `winter-fleet-<version>-requirements.txt` from
    `gh release download v<version> --repo paul-gross/blizzard`, or a dogfood build's from its `push` run
    ([feeding-the-dog.md § 3](./workflows/feeding-the-dog.md#3-fetch-the-build)) — and copy both files to
    `<instance dir>/builds/<version>/` on every host. Then, on each host in turn, in its own instance directory:
@@ -243,17 +243,19 @@ native client, [every host gets it](#the-native-clients) before the hub moves:
    systemctl --user stop <unit>
    # back up runner/blizzard-host.toml, runner/data/host.db (and its -wal, -shm) and runner/data/secret-keys/
    #   to runner/backup-pre-feed-<version>-<timestamp>/
-   uv pip sync --python <instance dir>/.venv --require-hashes <instance dir>/builds/<version>/blizzard-<version>-requirements.txt
-   uv pip install --python <instance dir>/.venv --no-deps <instance dir>/builds/<version>/blizzard-<version>-py3-none-any.whl
-   <instance dir>/.venv/bin/blizzard --version                                         # must name <version>
-   <instance dir>/.venv/bin/blizzard runner migrate --dir <instance dir>/runner
-   <instance dir>/.venv/bin/blizzard runner host --check --dir <instance dir>/runner   # must print `host ok`
+   uv pip sync --python <instance dir>/.venv --require-hashes <instance dir>/builds/<version>/winter-fleet-<version>-requirements.txt
+   uv pip install --python <instance dir>/.venv --no-deps <instance dir>/builds/<version>/winter_fleet-<version>-py3-none-any.whl
+   <instance dir>/.venv/bin/winter-fleet --version                                         # must name <version>
+   <instance dir>/.venv/bin/winter-fleet runner migrate --dir <instance dir>/runner
+   <instance dir>/.venv/bin/winter-fleet runner host --check --dir <instance dir>/runner   # must print `host ok`
    ```
 
    Every host is left **stopped**. The requirements file pins every dependency by hash and, for a dogfood build, names
    no wheel, which is why the wheel goes in after it with `--no-deps`; `uv pip sync` leaves the venv holding exactly
-   that set. A host whose install names another version, or whose check does not print `host ok`, stops the phase there:
-   it stays stopped, and hosts after it are not touched ([A host that fails](#a-host-that-fails)).
+   that set. A build older than 0.7.0 names its package and its command `blizzard` in every line above; the sync removes
+   whichever of the two packages the venv held before. A host whose install names another version, or whose check does
+   not print `host ok`, stops the phase there: it stays stopped, and hosts after it are not touched
+   ([A host that fails](#a-host-that-fails)).
 3. **Start every host, and prove each.** `systemctl --user start <unit>`, then wait until its
    `curl -s http://127.0.0.1:<port>/api/health` reports the target version in PEP 440 normal form — not merely that HTTP
    answers — and `curl -s http://127.0.0.1:<port>/api/ready` lists its runners `serving`.
@@ -303,9 +305,9 @@ host's store may be ahead of what the older build expects, so before its wheel i
 stopped throughout:
 
 1. Read the head revision the older build expects: install its wheel into a throwaway venv and run
-   `blizzard runner migrate --head` from it.
+   `winter-fleet runner migrate --head` from it.
 2. Downgrade on the host's **current** venv, which holds the downgrade code:
-   `<instance dir>/.venv/bin/blizzard runner migrate --dir <instance dir>/runner --down <revision>`.
+   `<instance dir>/.venv/bin/winter-fleet runner migrate --dir <instance dir>/runner --down <revision>`.
 3. Install the older build, check the directory, and restart, as in a forward move's phases 2 and 3, with the older
    build.
 

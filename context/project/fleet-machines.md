@@ -44,7 +44,7 @@ These hold for every command sent to another machine:
 - **The remote shell is non-login.** It has no user bus: before any `systemctl --user` or `journalctl --user`, set
   `XDG_RUNTIME_DIR="/run/user/$(id -u)"` and `DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"`. Its `PATH` is
   not the unit's; call the live clients as `~/.local/bin/winter` and the host's daemon and store commands as
-  `<instance dir>/.venv/bin/blizzard`, and put `~/.local/bin` first for `uv`.
+  `<instance dir>/.venv/bin/winter-fleet`, and put `~/.local/bin` first for `uv`.
 - **Move files with `scp`** to `<name>:<path under home>`. A build is fetched once on the orchestrating machine and
   copied to every host, so every host installs the same bytes.
 - **Secrets stay where they are.** Read a remote `.env` or token store only for its key names (`cut -d= -f1`), never its
