@@ -1,3 +1,5 @@
+enable-legacy-winter = true
+
 main_branch = "master"
 
 # Workspace service-namespace prefix. Injected to every service provider as
@@ -118,9 +120,6 @@ layout = "repos-as-columns"
 # ensure-step exit 0.
 # See workspace:/context/winter/cli/configuration/capabilities.md.
 # ---------------------------------------------------------------------------
-
-[capabilities]
-service = ["winter-service-docker", "winter-service-process-compose"]
 
 # ---------------------------------------------------------------------------
 # Env variable bands (see context/winter/cli/configuration/ports-and-environments.md).
