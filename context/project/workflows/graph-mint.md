@@ -1,7 +1,7 @@
 # Minting operational graphs
 
 Mint directly from the intended `blizzard-infra` revision. No release, feeding-the-dog, deployment, or restart is
-needed. **Never run `blizzard hub graph sync` on our fleet**: it reconciles packaged definitions across tenants and can
+needed. **Never run `winter hub graph sync` on our fleet**: it reconciles packaged definitions across tenants and can
 supersede our `default-delivery`. Keep the existing `bas-dwf` and `adv-dwf` control graphs enabled and unchanged.
 
 **Local rehearsal** uses a [non-live hub](../hub-data-modes.md) and its own tenant. Set `HUB_URL` and `TENANT`
@@ -12,9 +12,11 @@ explicitly to those local values. **Fleet minting** requires an operator request
 
 1. Distribute the required workspace instructions, skills and extensions first. Verify them in every affected
    [runner workspace](../instance.md#the-hosts-and-their-runners) on every host, including both `blizzard` and `winter`
-   where shared. For rehearsal, verify only the local workspace. Stop if any dependency is missing.
-2. Use `blizzard hub graph list --hub-url "$HUB_URL" --tenant "$TENANT"` and `blizzard hub graph get <id> --json` with
-   the same flags. Save the effective IDs, inlined `definition_yaml` and policy overrides for rollback. Review the full
+   where shared. For rehearsal, verify only the local workspace. Our graphs call `winter runner`, so on every host
+   confirm it answers from each workspace root ([The native clients](../instance.md#the-native-clients)). Stop if any
+   dependency is missing.
+2. Use `winter hub graph list --hub-url "$HUB_URL" --tenant "$TENANT"` and `winter hub graph get <id> --json` with the
+   same flags. Save the effective IDs, inlined `definition_yaml` and policy overrides for rollback. Review the full
    graph directories against those definitions. A change under `graphs/shared/` affects every graph that inlines it.
 3. Check in-flight chunks before each mint. Our hub defaults `follow_latest` to true; the **pinned mint's** override
    wins. Eligible chunks follow the newest enabled same-name mint at their next transition, falling back to its entry if
@@ -27,9 +29,9 @@ From the `blizzard-infra` root, run only the requested changes, once per tenant.
 relative references. Verify each lane before changing the router:
 
 ```bash
-blizzard hub graph mint graphs/snowball/graph.yaml --hub-url "$HUB_URL" --tenant "$TENANT"
-blizzard hub graph mint graphs/glacier/graph.yaml --hub-url "$HUB_URL" --tenant "$TENANT"
-blizzard hub graph mint graphs/default-delivery/graph.yaml --hub-url "$HUB_URL" --tenant "$TENANT"
+winter hub graph mint graphs/snowball/graph.yaml --hub-url "$HUB_URL" --tenant "$TENANT"
+winter hub graph mint graphs/glacier/graph.yaml --hub-url "$HUB_URL" --tenant "$TENANT"
+winter hub graph mint graphs/default-delivery/graph.yaml --hub-url "$HUB_URL" --tenant "$TENANT"
 ```
 
 After each call, use `list` and `get` as above to confirm the returned ID is effective and its name, prompts, artifacts

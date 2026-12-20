@@ -78,12 +78,12 @@ Write the draft to a scratch file. Every live finding lands in exactly one bucke
 Once the user approves the draft, write it in this order:
 
 ```bash
-blizzard hub finding confirm-gone --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" --note "…" <finding-id>…
-blizzard hub finding wont-fix --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" --note "…" <finding-id>…
+winter hub finding confirm-gone --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" --note "…" <finding-id>…
+winter hub finding wont-fix --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" --note "…" <finding-id>…
 # The same target flags apply to not-a-finding and supersede.
-blizzard hub garden-proposal create --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" --project blizzard \
+winter hub garden-proposal create --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" --project blizzard \
   --title "…" --class remediate --body-file <body.md> --finding <finding-id>…
-blizzard hub garden-proposal accept --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" <proposal-id>
+winter hub garden-proposal accept --hub-url "$BZ_HUB_URL" --tenant "$FLEET_TENANT" <proposal-id>
 # Accept only proposals the user approves.
 ```
 

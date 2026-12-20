@@ -71,15 +71,16 @@ back on the previous build and started on that, never started on an install that
 with the user.
 
 **Proof** is the runbook's own, per host: `/api/health` reports the wheel's version and `/api/ready` lists its runners
-`serving`, the journal shows `tick end` events, and `blizzard hub runner list` shows every runner on the build and
+`serving`, the journal shows `tick end` events, and `winter hub runner list` shows every runner on the build and
 `in_window`, with traces exporting. Hub-call errors logged while the hub was being swapped are expected; any after the
 start are not.
 
 Stopping a host interrupts every in-flight worker it holds, and each resumes in place once it starts
 ([post-delivery.md § The restart is fleet-wide](../post-delivery.md#the-restart-is-fleet-wide)).
 
-The move edits no file in this workspace. The hub's pin in `blizzard-infra` is its record, and each part reports what it
-runs ([instance.md § What it runs now](../instance.md#what-it-runs-now)).
+The move edits no file in this workspace but [the client pin](../instance.md#the-native-clients), when it has one to
+make. The hub's pin in `blizzard-infra` is its record, and each part reports what it runs
+([instance.md § What it runs now](../instance.md#what-it-runs-now)).
 
 ## Going back
 

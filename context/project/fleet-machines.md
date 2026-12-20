@@ -43,7 +43,8 @@ These hold for every command sent to another machine:
   script, so it expands on the target.
 - **The remote shell is non-login.** It has no user bus: before any `systemctl --user` or `journalctl --user`, set
   `XDG_RUNTIME_DIR="/run/user/$(id -u)"` and `DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"`. Its `PATH` is
-  not the unit's; call the host's CLI as `<instance dir>/.venv/bin/blizzard`, and put `~/.local/bin` first for `uv`.
+  not the unit's; call the live clients as `~/.local/bin/winter` and the host's daemon and store commands as
+  `<instance dir>/.venv/bin/blizzard`, and put `~/.local/bin` first for `uv`.
 - **Move files with `scp`** to `<name>:<path under home>`. A build is fetched once on the orchestrating machine and
   copied to every host, so every host installs the same bytes.
 - **Secrets stay where they are.** Read a remote `.env` or token store only for its key names (`cut -d= -f1`), never its
@@ -71,7 +72,7 @@ it does not go on to the next host.
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Anything                          | the tailnet, and a checkout of this workspace for these docs                                               |
 | Fetching a build                  | `gh`, signed in with read access to `paul-gross/blizzard`                                                  |
-| Fleet calls and re-minting graphs | an operator `blizzard` CLI and a hub session ([binding](./blizzard-binding.md))                            |
+| Fleet calls and re-minting graphs | the native Hub client, `winter hub`, and a hub session ([binding](./blizzard-binding.md))                  |
 | Moving the hub                    | a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today `amd-9950x-fedora` and `xps` |
 
 A machine missing the last row can still move every runner host; the hub half then runs on a machine that has it, over
@@ -98,7 +99,8 @@ These hold on each runner-host machine, whichever it is:
    `--selinux-enabled`, or bind-mounted files under `~` are unreadable to containers (Fedora's `moby-engine` passes the
    flag; Docker's own `docker-ce` does not).
 2. For a runner host: an instance directory with the workspace roots, venv, host directory and collector; `runner init`
-   against the hub; a unit with the drop-ins `xps`'s carries, and node `22.22.3` on its `PATH`, as on `xps`. Pause each
-   new runner at the hub before the host's first start, and resume it only after inspection
+   against the hub; a unit with the drop-ins `xps`'s carries, and node `22.22.3` on its `PATH`, as on `xps`; and
+   [the native Runner client](./instance.md#the-native-clients), which every worker runs. Pause each new runner at the
+   hub before the host's first start, and resume it only after inspection
    ([instance.md](./instance.md#the-hosts-and-their-runners)).
 3. Add it to the table above, and, for a runner host, to [instance.md](./instance.md).

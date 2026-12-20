@@ -5,13 +5,13 @@ Read before any fleet call. General connection and operating guidance belongs to
 
 ## Target and scope
 
-| Fact                        | Binding                                                                 |
-| --------------------------- | ----------------------------------------------------------------------- |
-| Hub / board                 | `https://blizzard.grosscode.net` — production, the real public fleet    |
-| Tenant                      | `paul-gross`, `ten_01M4N8ZW1AXGMFD9WCAFJ1FJZB`                          |
-| Project for this workspace  | `blizzard`                                                              |
-| Other project on this fleet | `winter` — select it only for work on that project                      |
-| Human authentication        | GitHub OAuth through `blizzard hub login`; reads also require a session |
+| Fact                        | Binding                                                               |
+| --------------------------- | --------------------------------------------------------------------- |
+| Hub / board                 | `https://blizzard.grosscode.net` — production, the real public fleet  |
+| Tenant                      | `paul-gross`, `ten_01M4N8ZW1AXGMFD9WCAFJ1FJZB`                        |
+| Project for this workspace  | `blizzard`                                                            |
+| Other project on this fleet | `winter` — select it only for work on that project                    |
+| Human authentication        | GitHub OAuth through `winter hub login`; reads also require a session |
 
 Use the tenant above explicitly for tenant-scoped calls and the intended project for project-scoped calls.
 
@@ -29,10 +29,13 @@ export HUB_URL="$BZ_HUB_URL" TENANT="$FLEET_TENANT" PROJECT=blizzard
 
 ## Approved CLI and sign-in
 
-On a machine with a runner host, use that host's venv: `<instance dir>/.venv/bin/blizzard`
-([fleet-machines.md](./fleet-machines.md) names each). On a machine without one, use an operator-provided `blizzard` on
-`PATH`, or run the call on a runner-host machine over `ssh <machine>`. If no such CLI is available, ask the operator for
-setup rather than borrowing a feature-env or source-checkout binary.
+Use `winter hub` and `winter runner` for live operations. The workspace's `.winterrc` pins both clients;
+[instance.md](./instance.md#the-native-clients) owns installing and moving them. If a client is unavailable, ask the
+operator for setup rather than borrowing a feature-env or source-checkout binary.
+
+The commands that act on a host's own installation, such as `host`, `init`, `migrate` and `ingest`, exist only in
+`blizzard`; a command whose `--help` is not marked deprecated is one of them. Run them on a runner host's machine from
+its venv, `<instance dir>/.venv/bin/blizzard` ([fleet-machines.md](./fleet-machines.md) names each).
 
 The operator CLI and hub must match in **major version**, and also in **minor version when major is `0`**;
 [instance.md](./instance.md#deployed-surface) owns the health probes. Minor-version differences are allowed when major

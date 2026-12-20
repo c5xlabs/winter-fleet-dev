@@ -55,11 +55,11 @@ Retrieval is commanded, not hand-rolled — these are the exact calls, run from 
 ```bash
 # Auth, once per session if not already logged in:
 export BZ_HUB_URL=https://blizzard.grosscode.net
-blizzard hub login   # or: blizzard hub login --paste  (headless)
+winter hub login   # or: winter hub login --paste  (headless)
 
 # Every chunk in the fleet — the hub CLI has no server-side status/date filter,
 # so narrow client-side:
-blizzard hub chunk list --json --hub-url "$BZ_HUB_URL" \
+winter hub chunk list --json --hub-url "$BZ_HUB_URL" \
   | jq --arg since "<range-start>" --arg until "<range-end>" \
       '[.[] | select((.status=="done" or .status=="stopped")
                       and .completed_at >= $since and .completed_at <= $until)]'
@@ -68,7 +68,7 @@ blizzard hub chunk list --json --hub-url "$BZ_HUB_URL" \
 For each matched chunk id, pull its full artifact set (one call per chunk — there is no bulk-export endpoint):
 
 ```bash
-blizzard hub chunk show <chunk_id> --json --hub-url "$BZ_HUB_URL"
+winter hub chunk show <chunk_id> --json --hub-url "$BZ_HUB_URL"
 ```
 
 From each response, keep:

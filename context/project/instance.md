@@ -26,7 +26,7 @@ named beside it.
 | **Hub**         | Production target and operator access: [workspace binding](./blizzard-binding.md)                                                                                                                                                                                                                                                              |
 | Hub deployment  | Owned end to end by the **`paul-gross/blizzard-infra`** repo (private; worktreed only on a machine whose `config.local.toml` declares it — today `amd-9950x-fedora` and `xps`). It holds the host, the image channel, the updater, rollback, and the operator entry points. Go there for anything about the host — none of it is restated here |
 | Runner hosts    | One per runner-host machine, each running two runners split by harness — see [The hosts and their runners](#the-hosts-and-their-runners) for their ids, workspaces, envs, tokens, and units                                                                                                                                                    |
-| Venv            | `<instance dir>/.venv` on each host — the `blizzard` binary the host runs, and that machine's operator CLI; installed from the **build's wheel** and its pinned requirements, never a local build or an editable install                                                                                                                       |
+| Venv            | `<instance dir>/.venv` on each host — the `blizzard` binary the host runs, which also holds its daemon and store commands; installed from the **build's wheel** and its pinned requirements, never a local build or an editable install                                                                                                        |
 | Build           | the build `blizzard-infra`'s `deploy/release.env` pins for the hub, which every host's venv matches. Nothing here records which: read it live, as [What it runs now](#what-it-runs-now) shows                                                                                                                                                  |
 | Forge           | **real GitHub** — owner `paul-gross`; the hub's token lives on the hub's host, never in this repo                                                                                                                                                                                                                                              |
 | Supervision     | one systemd **user** unit per host, kept running by linger (unit file and drop-ins in `~/.config/systemd/user/`)                                                                                                                                                                                                                               |
@@ -58,12 +58,12 @@ General runner inspection and controls belong to
 | `r-chatgpt` | `amd-9950x` | `rn_01M8A14WBK9QRVPTMRFH5XASPW` | OpenCode alone    | `openai`     | `runner/runners/r-chatgpt/worker-settings.json`                  |
 
 Every host names its runners alike — `r-claude` and `r-chatgpt` — so a runner's name alone never says which one it is:
-name it with its host, as `xps/r-claude` or `amd-9950x/r-claude`, or by its hub id. `blizzard hub runner list` shows
-names without hosts; `blizzard hub runner-host get <host id>` lists a host's own. A host's name is its own, not its
-machine's tailnet name. Worker-config paths are relative to the host's instance directory. An OpenCode runner's turns
-run on that machine's own managed OpenCode service (`opencode service status`), under its login and
+name it with its host, as `xps/r-claude` or `amd-9950x/r-claude`, or by its hub id. `winter hub runner list` shows names
+without hosts; `winter hub runner-host get <host id>` lists a host's own. A host's name is its own, not its machine's
+tailnet name. Worker-config paths are relative to the host's instance directory. An OpenCode runner's turns run on that
+machine's own managed OpenCode service (`opencode service status`), under its login and
 `~/.config/opencode/opencode.json`, whose `model` is the fallback for a launch naming none. Each runner's hub token is
-sealed in its host's store; replace it with `blizzard runner token set --runner <name>`.
+sealed in its host's store; replace it with `winter runner token set --runner <name>`.
 
 Every runner serves the hub's **`blizzard` project** through its host's `[[workspace]]` `blizzard`, and the **`winter`
 project** through its host's `[[workspace]]` `winter`; each host's file is the record of its settings. Within a host,
@@ -80,8 +80,8 @@ other's spend.
 **The store owns everything live.** Which runners a host serves, each runner's settings, the host's own live settings
 (`tick_seconds`, `[transcripts]`, the live `[tracing]` keys, `[tools]`), and each runner's hub token all live in that
 host's `data/host.db`. Editing a seeded key in the file changes nothing. Read and change them with
-`blizzard runner settings get|set|unset --runner <name>` or `--host`, `blizzard runner token set`, and
-`blizzard runner add`/`retire`, each with `--dir <instance dir>/runner`, run on that host's machine. Each runner keeps a
+`winter runner settings get|set|unset --runner <name>` or `--host`, `winter runner token set`, and
+`winter runner add`/`retire`, each with `--dir <instance dir>/runner`, run on that host's machine. Each runner keeps a
 minimal `[[runner]]` (`id`, `name`, `subscription`) because `host --check` checks only the runners the file names, and
 its halt check reads `subscription` from the file; a Claude Code runner's entry also keeps the boot key
 `worker_settings_path`. The sealed tokens open only under `data/secret-keys/`, so back that directory up with the store.
@@ -106,15 +106,15 @@ they stood before it.
 
 ### What it runs now
 
-Nothing in this workspace records the instance's build, its harness versions, or its settings' values, and no move edits
-a file here. Ask the instance:
+Nothing in this workspace records the instance's build, its harness versions, or its settings' values; a move edits
+nothing here but [the client pin](#the-native-clients). Ask the instance:
 
 ```bash
 curl -s https://blizzard.grosscode.net/api/health | jq -r .version     # the hub's build
 ssh <machine> 'curl -s http://127.0.0.1:<port>/api/health'              # each host's build (in place on its own machine)
-blizzard hub runner list --tenant "$FLEET_TENANT" --json | jq -r \
+winter hub runner list --tenant "$FLEET_TENANT" --json | jq -r \
   '.runners[] | "\(.runner_name)  \(.version)  \(.version_standing)  agents=\(.agents)  \([.capabilities[] | "\(.harness_id) \(.version)"] | join(", "))"'
-ssh <machine> '<instance dir>/.venv/bin/blizzard runner settings get --runner <name> --dir <instance dir>/runner'
+ssh <machine> '~/.local/bin/winter runner settings get --runner <name> --dir <instance dir>/runner'
 ```
 
 The runner line is the hub's view: each runner's build, whether the hub admits it (`in_window`), its agents, and each
@@ -162,7 +162,7 @@ is different: the host reads its environment only at startup, so it takes a host
 **Confirm a host's runners are reporting**, on that host's machine:
 
 ```bash
-for r in <runner> <runner>; do <instance dir>/.venv/bin/blizzard runner traces status --dir <instance dir>/runner --runner "$r"; done
+for r in <runner> <runner>; do winter runner traces status --dir <instance dir>/runner --runner "$r"; done
 ```
 
 Each should show tracing on, exporting to `http://127.0.0.1:4318`, with no lasting export error. An idle runner can have
@@ -227,7 +227,8 @@ One install, migration, and restart per host moves its runners; every runner hos
 as that page describes. `blizzard/docs/upgrade.md` and `blizzard/docs/rollback.md` own the product's migration
 requirements.
 
-The move has three phases, each run across every host before the next begins:
+The move has three phases, each run across every host before the next begins. When the upgrade notes ask for a newer
+native client, [every host gets it](#the-native-clients) before the hub moves:
 
 1. **Confirm the hub.** It runs the build being installed, or a newer one inside the window the `blizzard` repo's
    `docs/versioning.md` states: `curl -s https://blizzard.grosscode.net/api/health | jq -r .version`. A runner host
@@ -262,7 +263,7 @@ Each `systemctl --user` call needs the user bus a non-login shell lacks
 
 Then confirm, per host, that each runner is actually reaching the hub — a runner that cannot reach it still reports
 healthy: the host's journal shows `"event": "tick end"` lines since the start
-(`journalctl --user -u <unit> --since "-2 min"`), and `blizzard hub runner list --tenant "$FLEET_TENANT"` shows every
+(`journalctl --user -u <unit> --since "-2 min"`), and `winter hub runner list --tenant "$FLEET_TENANT"` shows every
 runner on the build and `in_window`. Last, confirm each host's runners still export traces, per
 [Confirm a host's runners are reporting](#the-runners-trace-collector), and that each collector is up. A host restart
 never touches its collector, but it is the moment a dropped `.env` line shows.
@@ -274,8 +275,25 @@ ran, as [Going back](#going-back) describes — and started on that. Never start
 Then decide with the user: hosts not yet touched can still take the target, which is safe while the previous build sits
 inside the hub's skew window, or the whole instance goes back.
 
-Nothing in this workspace records the move: the hub's pin in `blizzard-infra` is the deployment's record, and each
-part's `/api/health` reports what it actually runs.
+#### The native clients
+
+Every worker runs `winter runner`, and an upgraded hub can name a command only a newer client has. When a build's
+upgrade notes ask for a client, every host has it before the **hub** moves. Only a tagged release publishes clients; on
+a dogfood build keep the latest release's. Moving them:
+
+1. On every machine, install both roles at the new version into the default cache, as `blizzard/docs/install.md` §
+   Giving workers the Runner client describes. A bare `winter install` cannot fetch them on a machine that lacks them.
+2. Then select that version in **both** pins: this workspace's `.winterrc`, and `~/.winterrc` on every machine. The
+   second covers the fleet's `winter-dev` workspaces and every `ssh <machine> '~/.local/bin/winter …'` call, which start
+   outside this workspace.
+3. Commit and push this workspace's pin, and pull it into every host's own `blizzard-workspace` root, where it overrides
+   `~/.winterrc`.
+
+Prove each host with that section's check, run from each of its workspace roots with the unit's `PATH`: it must print
+the selected version.
+
+Beyond those client pins, nothing in this workspace records the move: the hub's pin in `blizzard-infra` is the
+deployment's record, and each part's `/api/health` reports what it actually runs.
 
 ### Going back
 
