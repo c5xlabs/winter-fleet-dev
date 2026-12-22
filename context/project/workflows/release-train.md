@@ -117,10 +117,10 @@ names as 1.0's ([release-major.md](./release-major.md)). Call it `X.N.0` below.
    compat finding it says no breaking note names, judged by `blizzard-context:/workflows/judging-a-break.md`.
 3. **The cut commit**, `X.N.0`, against `master`, by [release.md § The cut commit](./release.md#the-cut-commit).
 4. **Its `push` run is green.** The landed cut commit `<cut>` (`origin/master`'s commit carrying `Release-Cut: X.N.0`):
-   `gh run list --repo c5xlabs/winter-fleet --workflow push.yml --commit <cut> --json databaseId,status,conclusion`, then
-   `gh run watch <run-id> --repo c5xlabs/winter-fleet --exit-status`. Red is a stop: fix forward on `master`, then open a
-   fresh cut commit for the same `X.N.0` — `pyproject.toml` already names it, so the commit carries the trailer and
-   whatever its `cut` moves — and read that commit's run.
+   `gh run list --repo c5xlabs/winter-fleet --workflow push.yml --commit <cut> --json databaseId,status,conclusion`,
+   then `gh run watch <run-id> --repo c5xlabs/winter-fleet --exit-status`. Red is a stop: fix forward on `master`, then
+   open a fresh cut commit for the same `X.N.0` — `pyproject.toml` already names it, so the commit carries the trailer
+   and whatever its `cut` moves — and read that commit's run.
 5. **The mock that proved it.**
 
    ```bash
@@ -171,10 +171,10 @@ It does not restart the seven days: step 1 promotes whichever candidate is newes
 
 ## Breaking issues
 
-The issue that removes deprecated surface is titled `(BREAK X.Y) <summary>` on `c5xlabs/winter-fleet`, where `X.Y` is the
-line the removal lands in — the `removes-in` of every deprecation it retires. One issue may retire several deprecations
-due on the same line. A postponement retitles the issue to the new line in the same change; an issue whose surface no
-note has deprecated yet has no line, and keeps a bare `(BREAK)` until one does.
+The issue that removes deprecated surface is titled `(BREAK X.Y) <summary>` on `c5xlabs/winter-fleet`, where `X.Y` is
+the line the removal lands in — the `removes-in` of every deprecation it retires. One issue may retire several
+deprecations due on the same line. A postponement retitles the issue to the new line in the same change; an issue whose
+surface no note has deprecated yet has no line, and keeps a bare `(BREAK)` until one does.
 
 ## Filing a release blocker
 

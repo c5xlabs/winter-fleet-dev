@@ -60,8 +60,8 @@ or `Refs c5xlabs/winter-fleet-context#21` to link without closing.
 An issue whose work breaks a surface a supported release ships — what counts is the `blizzard` repo's
 `docs/versioning.md`, judged by `bzh:released-surface-additive` — leads its title with `(BREAK)`:
 `(BREAK) Retire the marker routes and step span`. It is the issue's counterpart of the commit's `!`, which the commit
-that closes it still carries. `gh issue list -R c5xlabs/winter-fleet --search 'in:title BREAK'` lists them. For a removal
-assigned to a release line, use the title convention in
+that closes it still carries. `gh issue list -R c5xlabs/winter-fleet --search 'in:title BREAK'` lists them. For a
+removal assigned to a release line, use the title convention in
 [release-train.md § Breaking issues](./workflows/release-train.md#breaking-issues).
 
 A breaking issue belongs to no epic. An epic holds only additive work, deprecating what it replaces, so it closes when
