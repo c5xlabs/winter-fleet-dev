@@ -97,10 +97,10 @@ codex = { model = "gpt-6-luna" }
 claude = { model = "opus", effort = "low" }
 codex = { model = "gpt-6-luna" }
 
-# Dashboard default layout: render the env/repo matrix with repos as columns
-# (envs as rows). `t` cycles layouts live for the session.
+# Dashboard default layout: render the env/repo matrix with repos as rows
+# (envs as columns). `t` cycles layouts live for the session.
 [tui.dashboard]
-layout = "repos-as-columns"
+layout = "repos-as-rows"
 
 # ---------------------------------------------------------------------------
 # Service orchestration — two providers, bound explicitly. winter-service-docker
