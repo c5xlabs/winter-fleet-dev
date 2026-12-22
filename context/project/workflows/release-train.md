@@ -30,7 +30,7 @@ In both worktrees, `git fetch origin --tags`. Then:
 
 The line is **unpromoted** — its newest candidate **waiting** — when no `vX.Y.0` tag exists and `vX.Y.0-rc.K`'s body
 does not open with `**Set aside.**`
-(`gh release view vX.Y.0-rc.K --repo paul-gross/blizzard --json body -q .body | head -1`; a candidate with no GitHub
+(`gh release view vX.Y.0-rc.K --repo c5xlabs/winter-fleet --json body -q .body | head -1`; a candidate with no GitHub
 Release is not set aside). Otherwise there is nothing to promote. A cut (step 2) runs this step first: an unpromoted
 line is never skipped, but promoted, set aside, or slipped here, or it waits and the cut waits with it.
 
@@ -48,15 +48,15 @@ Check, in order:
    Not yet baked is a wait: promote nothing, and a cut waits too. A further candidate does not restart the seven days;
    tagged today — a repair — it waits until tomorrow.
 2. **Its `release` run is green.**
-   `gh run list --repo paul-gross/blizzard --workflow release.yml --branch vX.Y.0-rc.K --limit 1 --json databaseId,status,conclusion`
+   `gh run list --repo c5xlabs/winter-fleet --workflow release.yml --branch vX.Y.0-rc.K --limit 1 --json databaseId,status,conclusion`
    reports `completed` and `success`. Anything else is a wait: promote nothing and cut nothing until a further candidate
    (below) repairs the line and its own run is green.
 3. **No open `release-blocker` names the line, and none names no line.** The first must print `0`:
 
    ```bash
-   gh issue list --repo paul-gross/blizzard --label release-blocker --state open --limit 500 --json body \
+   gh issue list --repo c5xlabs/winter-fleet --label release-blocker --state open --limit 500 --json body \
      --jq '[.[] | select(.body | test("release_line: *\"X\\.Y\""))] | length'
-   gh issue list --repo paul-gross/blizzard --label release-blocker --state open --limit 500 --json number,title,body \
+   gh issue list --repo c5xlabs/winter-fleet --label release-blocker --state open --limit 500 --json number,title,body \
      --jq '.[] | select(.body | test("release_line: *\"[0-9]+\\.[0-9]+\"") | not) | "#\(.number) \(.title)"'
    ```
 
@@ -76,8 +76,8 @@ is a red run ([§ A red run](./release.md#a-red-run)).
 supersedes it, keeping the rest of the body as published:
 
 ```bash
-{ printf '%s\n\n' "**Set aside.** ..."; gh release view vX.Y.0-rc.K --repo paul-gross/blizzard --json body -q .body; } > <scratch>/body.md
-gh release edit vX.Y.0-rc.K --repo paul-gross/blizzard --notes-file <scratch>/body.md
+{ printf '%s\n\n' "**Set aside.** ..."; gh release view vX.Y.0-rc.K --repo c5xlabs/winter-fleet --json body -q .body; } > <scratch>/body.md
+gh release edit vX.Y.0-rc.K --repo c5xlabs/winter-fleet --notes-file <scratch>/body.md
 ```
 
 The branch stays and is never patched; the blocker's fix rides the next candidate from `master`.
@@ -117,14 +117,14 @@ names as 1.0's ([release-major.md](./release-major.md)). Call it `X.N.0` below.
    compat finding it says no breaking note names, judged by `blizzard-context:/workflows/judging-a-break.md`.
 3. **The cut commit**, `X.N.0`, against `master`, by [release.md § The cut commit](./release.md#the-cut-commit).
 4. **Its `push` run is green.** The landed cut commit `<cut>` (`origin/master`'s commit carrying `Release-Cut: X.N.0`):
-   `gh run list --repo paul-gross/blizzard --workflow push.yml --commit <cut> --json databaseId,status,conclusion`, then
-   `gh run watch <run-id> --repo paul-gross/blizzard --exit-status`. Red is a stop: fix forward on `master`, then open a
-   fresh cut commit for the same `X.N.0` — `pyproject.toml` already names it, so the commit carries the trailer and
-   whatever its `cut` moves — and read that commit's run.
+   `gh run list --repo c5xlabs/winter-fleet --workflow push.yml --commit <cut> --json databaseId,status,conclusion`,
+   then `gh run watch <run-id> --repo c5xlabs/winter-fleet --exit-status`. Red is a stop: fix forward on `master`, then
+   open a fresh cut commit for the same `X.N.0` — `pyproject.toml` already names it, so the commit carries the trailer
+   and whatever its `cut` moves — and read that commit's run.
 5. **The mock that proved it.**
 
    ```bash
-   gh run download <run-id> --repo paul-gross/blizzard --name proven-against --dir <scratch>
+   gh run download <run-id> --repo c5xlabs/winter-fleet --name proven-against --dir <scratch>
    jq -r .blizzard <scratch>/proven-against.json            # must equal <cut>
    jq -r '."blizzard-mock"' <scratch>/proven-against.json   # <mock>
    ```
@@ -171,14 +171,14 @@ It does not restart the seven days: step 1 promotes whichever candidate is newes
 
 ## Breaking issues
 
-The issue that removes deprecated surface is titled `(BREAK X.Y) <summary>` on `paul-gross/blizzard`, where `X.Y` is the
-line the removal lands in — the `removes-in` of every deprecation it retires. One issue may retire several deprecations
-due on the same line. A postponement retitles the issue to the new line in the same change; an issue whose surface no
-note has deprecated yet has no line, and keeps a bare `(BREAK)` until one does.
+The issue that removes deprecated surface is titled `(BREAK X.Y) <summary>` on `c5xlabs/winter-fleet`, where `X.Y` is
+the line the removal lands in — the `removes-in` of every deprecation it retires. One issue may retire several
+deprecations due on the same line. A postponement retitles the issue to the new line in the same change; an issue whose
+surface no note has deprecated yet has no line, and keeps a bare `(BREAK)` until one does.
 
 ## Filing a release blocker
 
-A release blocker is an issue on `paul-gross/blizzard` labelled `release-blocker` whose body's opening YAML metadata
+A release blocker is an issue on `c5xlabs/winter-fleet` labelled `release-blocker` whose body's opening YAML metadata
 block names the line it blocks:
 
 ```yaml

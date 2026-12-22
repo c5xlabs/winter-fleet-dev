@@ -27,7 +27,7 @@ move's sequencing and stop conditions, not a reusable installation tutorial.
 ## 1. Read the range
 
 Every release between the one deployed and the target is crossed, in either direction. For each, read its **Upgrade
-notes** (`gh release view vX.Y.Z --repo paul-gross/blizzard`) and the section of `docs/upgrade.md` they point to, and
+notes** (`gh release view vX.Y.Z --repo c5xlabs/winter-fleet`) and the section of `docs/upgrade.md` they point to, and
 act on what they ask before moving anything. A boundary that sequences the move differently from steps 2–4 — reordering
 the halves, or splitting one around the other, as installing every runner host's release and leaving it stopped until
 the hub has moved does — overrides them for that crossing, as `docs/upgrade.md`'s sections say when they do; each half

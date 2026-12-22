@@ -82,7 +82,7 @@ commit that proved the candidate: on `release/X.Y`, the mock branch's tip; for a
 the cut commit's `push` run recorded:
 
 ```bash
-gh run download <run-id> --repo paul-gross/blizzard --name proven-against
+gh run download <run-id> --repo c5xlabs/winter-fleet --name proven-against
 ```
 
 The `v*` tag triggers the `release` workflow: the full verification suite, the wheel built with the embedded frontend, a
@@ -129,7 +129,7 @@ candidate's suite proof but rebuilds, republishes and reinstalls the clients, so
 
 - Watch the `release.yml` run to green through `verify`, not only through `publish` (`blizzard:ci`) — `verify` is the
   confirmation of the signatures, attestations, bills of materials, checksums, and the install from the release page —
-  then confirm the Release and its attached wheel: `gh release view v0.2.0-rc.1 --repo paul-gross/blizzard`.
+  then confirm the Release and its attached wheel: `gh release view v0.2.0-rc.1 --repo c5xlabs/winter-fleet`.
 - On a marked tree, watch on through the four `client-install (<target>)` jobs, the run's last. Collect the run's
   install records from its job summaries and hold them to `fleet-cli:release-evidence`
   (`blizzard-context:/verification/blizzard/commands/fleet-cli.md`), which owns the records a marked tag owes; the cut
@@ -137,40 +137,23 @@ candidate's suite proof but rebuilds, republishes and reinstalls the clients, so
 - Run `scripts/verify-release.sh v0.2.0-rc.1` once from outside GitHub's runners (`blizzard:manual-release-verify`), so
   a verifier that shares nothing with the run that built the release proves it too. The script and `docs/ci.md` own what
   it checks.
-- Confirm the image with an anonymous `docker pull ghcr.io/paul-gross/blizzard-hub:0.2.0-rc.1` — the GHCR push has no
+- Confirm the image with an anonymous `docker pull ghcr.io/c5xlabs/winter-fleet-hub:0.2.0-rc.1` — the GHCR push has no
   local proof, and package visibility is a one-time repo setting no workflow can assert — see `docs/ci.md` §Trigger
   workflows: a documented gap proven by each real cut, never invented around.
 - The published body is final as published: `release.yml` renders it from the tag's change notes. Confirm it against a
   local render at the tag, with the run's compatibility report:
 
   ```bash
-  gh run download <release-run-id> --repo paul-gross/blizzard --name compat-breaks --dir <scratch>
+  gh run download <release-run-id> --repo c5xlabs/winter-fleet --name compat-breaks --dir <scratch>
   git checkout v0.2.0-rc.1
   diff <(uv run winter-fleet-change-notes render v0.2.0-rc.1 --breaks <scratch>/compat-breaks.json) \
-       <(gh release view v0.2.0-rc.1 --repo paul-gross/blizzard --json body -q .body)
+       <(gh release view v0.2.0-rc.1 --repo c5xlabs/winter-fleet --json body -q .body)
   ```
 
   A difference is a fault to diagnose, never one to hand-edit away. The body changes after publishing only to re-render
   a released note's corrected body (`gh release edit --notes-file`), for a red run's warning below, or to mark a
   candidate set aside ([release-train.md](./release-train.md#1-promote-or-set-aside)) — a first line opening
   `**Set aside.**`, the rest of the body as published.
-
-## Before the repository moves
-
-`epic:winter-rebrand/repository-migration` moves `paul-gross/blizzard` and its releases to `c5xlabs/winter-fleet`;
-`fleet-cli:release-evidence` owns what the move waits on. The workspace's part is finding the candidates it means and
-settling each:
-
-1. For every version `X.Y.Z` with a `vX.Y.Z-rc.*` tag and no `vX.Y.Z` tag, take its highest-numbered candidate; the
-   lower ones are superseded and hold nothing open. Skip it when its release body opens `**Set aside.**`.
-2. Settle each one left:
-   - the waiting candidate on the line [release-train.md § 0](./release-train.md#0-read-the-state) reads, by
-     [§ 1](./release-train.md#1-promote-or-set-aside) there;
-   - a marked patch's candidate, by [release-patch.md § 6](./release-patch.md#6-tag-and-confirm);
-   - any other — a minor or line the train no longer reads, such as `v0.1.0-rc.1` — by the maintainer's decision to set
-     it aside, prepended to its release body as a first line opening `**Set aside.**` that says so.
-
-The same decision sets aside a marked patch candidate whose fix will not ship on its line.
 
 ## A red run
 

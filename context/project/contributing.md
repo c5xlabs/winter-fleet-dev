@@ -52,16 +52,16 @@ triggers GitHub's auto-close and back-link behavior.
 
 A bare `#N` always resolves against **the repo the commit lands in**, not the repo the issue was filed in. When a fix
 lands in a different repo than the one tracking it, **scope the reference** with the `owner/repo#N` form — e.g.
-`Closes paul-gross/blizzard-context#21` to close it (cross-repo auto-close works given push access to the target repo)
-or `Refs paul-gross/blizzard-context#21` to link without closing.
+`Closes c5xlabs/winter-fleet-context#21` to close it (cross-repo auto-close works given push access to the target repo)
+or `Refs c5xlabs/winter-fleet-context#21` to link without closing.
 
 ## Issue titles
 
 An issue whose work breaks a surface a supported release ships — what counts is the `blizzard` repo's
 `docs/versioning.md`, judged by `bzh:released-surface-additive` — leads its title with `(BREAK)`:
 `(BREAK) Retire the marker routes and step span`. It is the issue's counterpart of the commit's `!`, which the commit
-that closes it still carries. `gh issue list -R paul-gross/blizzard --search 'in:title BREAK'` lists them. For a removal
-assigned to a release line, use the title convention in
+that closes it still carries. `gh issue list -R c5xlabs/winter-fleet --search 'in:title BREAK'` lists them. For a
+removal assigned to a release line, use the title convention in
 [release-train.md § Breaking issues](./workflows/release-train.md#breaking-issues).
 
 A breaking issue belongs to no epic. An epic holds only additive work, deprecating what it replaces, so it closes when
@@ -80,9 +80,9 @@ last child. Apply the prerequisite criteria in
 the blocking issue's REST database id, not its number:
 
 ```bash
-gh api -X POST repos/paul-gross/blizzard/issues/<N>/dependencies/blocked_by \
-  -F issue_id=$(gh api repos/paul-gross/blizzard/issues/<prerequisite-N> --jq .id)
-gh api repos/paul-gross/blizzard/issues/<N>/dependencies/blocked_by --jq '[.[].number]'   # read them back
+gh api -X POST repos/c5xlabs/winter-fleet/issues/<N>/dependencies/blocked_by \
+  -F issue_id=$(gh api repos/c5xlabs/winter-fleet/issues/<prerequisite-N> --jq .id)
+gh api repos/c5xlabs/winter-fleet/issues/<N>/dependencies/blocked_by --jq '[.[].number]'   # read them back
 ```
 
 While marshalling, turn qualifying GitHub links into hub dependency edges, remove links that do not meet the shared
