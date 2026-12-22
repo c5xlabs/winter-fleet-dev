@@ -13,7 +13,7 @@ that build in one sitting.
 
 ## Where it runs
 
-The hub is hosted (`paul-gross/blizzard-infra`). The runner hosts sit on the operator's own machines, one host per
+The hub is hosted (`c5xlabs/winter-fleet-infra`). The runner hosts sit on the operator's own machines, one host per
 machine; [fleet-machines.md](./fleet-machines.md) names the machines, and its table is the registry of which holds a
 runner host. Any of those machines can operate every host over the tailnet, as
 [fleet-machines.md](./fleet-machines.md#operating-one-machine-from-another) describes. Each path below is on the machine
@@ -24,7 +24,7 @@ named beside it.
 | Piece           | Location / value                                                                                                                                                                                                                                                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Hub**         | Production target and operator access: [workspace binding](./blizzard-binding.md)                                                                                                                                                                                                                                                              |
-| Hub deployment  | Owned end to end by the **`paul-gross/blizzard-infra`** repo (private; worktreed only on a machine whose `config.local.toml` declares it — today `amd-9950x-fedora` and `xps`). It holds the host, the image channel, the updater, rollback, and the operator entry points. Go there for anything about the host — none of it is restated here |
+| Hub deployment  | Owned end to end by the **`c5xlabs/winter-fleet-infra`** repo (private; worktreed only on a machine whose `config.local.toml` declares it — today `amd-9950x-fedora` and `xps`). It holds the host, the image channel, the updater, rollback, and the operator entry points. Go there for anything about the host — none of it is restated here |
 | Runner hosts    | One per runner-host machine, each running two runners split by harness — see [The hosts and their runners](#the-hosts-and-their-runners) for their ids, workspaces, envs, tokens, and units                                                                                                                                                    |
 | Venv            | `<instance dir>/.venv` on each host — the `blizzard` binary the host runs, which also holds its daemon and store commands; installed from the **build's wheel** and its pinned requirements, never a local build or an editable install                                                                                                        |
 | Build           | the build `blizzard-infra`'s `deploy/release.env` pins for the hub, which every host's venv matches. Nothing here records which: read it live, as [What it runs now](#what-it-runs-now) shows                                                                                                                                                  |
@@ -235,7 +235,7 @@ native client, [every host gets it](#the-native-clients) before the hub moves:
    never runs ahead of its hub.
 2. **Prepare every host.** Fetch the build once, on the orchestrating machine — a release's
    `winter_fleet-<version>-py3-none-any.whl` and `winter-fleet-<version>-requirements.txt` from
-   `gh release download v<version> --repo paul-gross/blizzard`, or a dogfood build's from its `push` run
+   `gh release download v<version> --repo c5xlabs/winter-fleet`, or a dogfood build's from its `push` run
    ([feeding-the-dog.md § 3](./workflows/feeding-the-dog.md#3-fetch-the-build)) — and copy both files to
    `<instance dir>/builds/<version>/` on every host. Then, on each host in turn, in its own instance directory:
 

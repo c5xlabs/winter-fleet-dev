@@ -71,7 +71,7 @@ it does not go on to the next host.
 | For                               | Needs                                                                                                      |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Anything                          | the tailnet, and a checkout of this workspace for these docs                                               |
-| Fetching a build                  | `gh`, signed in with read access to `paul-gross/blizzard`                                                  |
+| Fetching a build                  | `gh`, signed in with read access to `c5xlabs/winter-fleet`                                                  |
 | Fleet calls and re-minting graphs | the native Hub client, `winter hub`, and a hub session ([binding](./blizzard-binding.md))                  |
 | Moving the hub                    | a `blizzard-infra` worktree and the `blizzard-prod-admin` AWS session — today `amd-9950x-fedora` and `xps` |
 

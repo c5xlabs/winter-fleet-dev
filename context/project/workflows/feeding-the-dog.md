@@ -25,7 +25,7 @@ builds.
 ## 1. Pick the commit
 
 Take the newest `master` commit whose `push.yml` run succeeded, or the one the user names. A commit whose run has not
-succeeded is a stop: the run publishes the hub image `ghcr.io/paul-gross/blizzard-hub:sha-<full sha>` only once the
+succeeded is a stop: the run publishes the hub image `ghcr.io/c5xlabs/winter-fleet-hub:sha-<full sha>` only once the
 gate, the upper tiers, and the upgrade rehearsal pass. While the newest run is still going, offer the commit before it.
 
 ## 2. Read what the range asks
@@ -42,8 +42,8 @@ applicable step before installing anything — a step that fails is a stop.
 
 - **The wheel** is the `push` run's `blizzard-dev-wheel-<version>` artifact, which holds the wheel and its pinned
   requirements file. Fetch it once, on the orchestrating machine: find the commit's successful run with
-  `gh run list --repo paul-gross/blizzard --workflow push.yml --commit <full sha>`, then
-  `gh run download <run id> --repo paul-gross/blizzard --pattern 'blizzard-dev-wheel-*'`. Its version, such as
+  `gh run list --repo c5xlabs/winter-fleet --workflow push.yml --commit <full sha>`, then
+  `gh run download <run id> --repo c5xlabs/winter-fleet --pattern 'blizzard-dev-wheel-*'`. Its version, such as
   `0.3.0.dev948+65bc1dc7f`, is what every part reports once moved. Run artifacts expire; a commit too old to have one is
   a stop.
 - **The hub image's index digest** comes from an anonymous read of the `sha-<full sha>` manifest on GHCR, which also
@@ -52,7 +52,7 @@ applicable step before installing anything — a step that fails is a stop.
 ## 4. Move the hub
 
 `blizzard-infra`'s `deploy/release.env` pins a dogfood build the same way it pins a release:
-`BLIZZARD_HUB_IMAGE=ghcr.io/paul-gross/blizzard-hub:sha-<full sha>@sha256:<index digest>`. Move the hub as
+`BLIZZARD_HUB_IMAGE=ghcr.io/c5xlabs/winter-fleet-hub:sha-<full sha>@sha256:<index digest>`. Move the hub as
 [instance.md § The hub's pin](../instance.md#the-hubs-pin) describes — change that line on `blizzard-infra`'s `master`,
 then run `scripts/deploy.sh` — and the updater does the move with its own safeguards: the store snapshot, the revision
 check, the fence on a digest that fails readiness.

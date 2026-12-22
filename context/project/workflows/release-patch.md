@@ -95,7 +95,7 @@ patch's stable tag with no green candidate on its commit is refused by the `rele
 
 Then [§ Confirm the cut](./release.md#confirm-the-cut) for `vX.Y.P` itself; for a line below the highest stable version,
 also confirm `latest` did not move — `vX.Y.P` is not the release marked latest
-(`gh release list --repo paul-gross/blizzard --json tagName,isLatest`).
+(`gh release list --repo c5xlabs/winter-fleet --json tagName,isLatest`).
 
 ## 7. Move the instance
 

@@ -282,19 +282,19 @@ apply = [
 
 [[project_repository]]
 name = "blizzard"
-url = "git@github.com:paul-gross/blizzard.git"
+url = "git@github.com:c5xlabs/winter-fleet.git"
 
 [[project_repository]]
 name = "blizzard-context"
-url = "git@github.com:paul-gross/blizzard-context.git"
+url = "git@github.com:c5xlabs/winter-fleet-context.git"
 
 [[project_repository]]
 name = "blizzard-usage"
-url = "git@github.com:paul-gross/blizzard-usage.git"
+url = "git@github.com:c5xlabs/winter-fleet-usage.git"
 
 [[project_repository]]
 name = "blizzard-mock"
-url = "git@github.com:paul-gross/blizzard-mock.git"
+url = "git@github.com:c5xlabs/winter-fleet-mock.git"
 
 # winter-planning is worktreed so a chunk can amend the product intent its build departs from;
 # a worker edits only `projects/fleet/`. The read-only copy at .winter/ext/planning stays below.
@@ -342,12 +342,12 @@ path = ".winter/ext/service-process-compose"
 
 [[standalone_repository]]
 name = "blizzard-context"
-url = "git@github.com:paul-gross/blizzard-context.git"
+url = "git@github.com:c5xlabs/winter-fleet-context.git"
 path = ".winter/ext/context"
 
 [[standalone_repository]]
 name = "blizzard-usage"
-url = "git@github.com:paul-gross/blizzard-usage.git"
+url = "git@github.com:c5xlabs/winter-fleet-usage.git"
 path = ".winter/ext/usage"
 
 # winter-planning holds the suite's product intent; blizzard's is under `projects/fleet/`.
