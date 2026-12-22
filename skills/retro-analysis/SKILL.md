@@ -54,7 +54,7 @@ Retrieval is commanded, not hand-rolled — these are the exact calls, run from 
 
 ```bash
 # Auth, once per session if not already logged in:
-export BZ_HUB_URL=https://blizzard.grosscode.net
+export BZ_HUB_URL=<hub url>   # the operator's hub; see context/project/blizzard-binding.md
 winter hub login   # or: winter hub login --paste  (headless)
 
 # Every chunk in the fleet — the hub CLI has no server-side status/date filter,

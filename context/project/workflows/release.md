@@ -2,9 +2,7 @@
 
 **Rule.** A blizzard release is cut by pushing a `v*` tag at a proven-green cut commit — the tag is itself the release,
 and no other path publishes a release build. A candidate is tagged at its cut commit, and the stable tag is pushed only
-at the commit its newest candidate was tagged at.
-
-Cutting a release neither mints nor syncs [our operational graphs](./graph-mint.md).
+at the commit its newest candidate was tagged at. Cutting a release neither mints nor syncs operational graphs.
 
 **Why.** Development is trunk-based with releases as tags: a `master` push publishes only dogfood artifacts — the dev
 wheel and the `edge` / `sha-<full-git-sha>` image channel — while version tags move only on a release tag and `latest`
@@ -167,14 +165,13 @@ page breaks exactly the operators who did what the docs asked, and a tag is neve
 When the fault could hand an operator a wrong or unverifiable artifact, a maintainer also prepends a warning to the
 release's body — immutable releases lock the tag and the attached files, not the body — naming the fault and the release
 that replaces it once one exists. A signature that fails to verify always meets that bar; a missing bill of materials
-never does. Then the instance is not moved onto that release, or is moved off it, through
-[release-deploy.md](./release-deploy.md), whose first step already reads the release body.
+never does. Then no deployment is moved onto that release, and one already on it is moved off.
 
 On a marked tree, never rerun a failed release run or any job in it. The `blizzard` repo's `docs/ci.md` § Releasing the
 native clients owns why, each failure case and its repair; the workspace's part is:
 
-- **Image only** — keep the instance on its current pinned digest and check what `latest` and the `X.Y` tag now point at
-  before any [release-deploy.md](./release-deploy.md) move.
+- **Image only** — keep every deployment on its current pinned digest and check what `latest` and the `X.Y` tag now
+  point at before moving any deployment.
 - **A failed candidate** — never promote it. It is superseded, not set aside: its line waits, as for any red candidate,
   until a further candidate repairs it —
   [release-train.md § A further candidate](./release-train.md#a-further-candidate) for a minor's, `vX.Y.P-rc.(N+1)` by
@@ -184,4 +181,4 @@ native clients owns why, each failure case and its repair; the workspace's part 
 **Don't.** Publish a wheel or image by hand — a build no tag produced is a build no gate proved.
 
 **See also.** The `blizzard` repo's `docs/ci.md` — the operator reference for the triggered workflows and the `gh run`
-watch commands. [release-deploy.md](./release-deploy.md) — moving a deployment onto the release once it is cut.
+watch commands.

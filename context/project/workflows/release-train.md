@@ -6,7 +6,7 @@ condition that fails. A tag itself is always cut by [release.md](./release.md).
 
 **Why.** The train is the only road from `master` to a release. The cut is the freeze: everything on `master` at that
 commit ships in the minor, so the operator picks the moment the minor's content is done, and the week after it is the
-candidate baking on the instance. A step read from memory is a step a routine cannot repeat. The train's published
+candidate baking on a real deployment. A step read from memory is a step a routine cannot repeat. The train's published
 promise is the `blizzard` repo's `docs/versioning.md` §The train; this procedure does not restate it.
 
 **Scope.** An operator session, or an agent told by name to run it, from a provisioned feature environment holding
@@ -146,9 +146,8 @@ names as 1.0's ([release-major.md](./release-major.md)). Call it `X.N.0` below.
    tip first, `blizzard`'s at `<cut>` last; then [§ Confirm the cut](./release.md#confirm-the-cut). Its date starts the
    seven days step 1 counts.
 8. **Finish step 1's set-aside**, if one is pending.
-9. **The instance.** Offer the user the move onto `vX.N.0-rc.1` by the
-   [runbook](../instance.md#redeploy--restart-runbook--moving-the-instance-onto-a-release); the bake is the instance
-   running the candidate. The move takes the hub and every runner host, from one orchestrating session.
+9. **The bake.** Offer the operator the move of their own deployment onto `vX.N.0-rc.1`; the bake is that deployment
+   running the candidate.
 
 ## A further candidate
 
@@ -165,7 +164,7 @@ A fix the bake finds for the waiting candidate's line — `release/X.Y` with no 
    The landed commit is then the one the run proved, with nothing to compare.
 3. Tag `vX.Y.0-rc.(K+1)` by [release.md § Tag and watch](./release.md#tag-and-watch): the mock's at its `release/X.Y`
    tip first, `blizzard`'s at the landed cut commit last; then [§ Confirm the cut](./release.md#confirm-the-cut), and
-   offer the instance's move as step 2.9 does.
+   offer the move as step 2.9 does.
 
 It does not restart the seven days: step 1 promotes whichever candidate is newest once check 1 admits it.
 

@@ -144,7 +144,6 @@ Each repo lands one way:
 | Repo                                            | Lands by                                                           | `master`                                                         |
 | ----------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | `blizzard`, `blizzard-context`, `blizzard-mock` | a PR, by the steps below; `hotfix/` only when the user asks for it | protected — nothing but a merged, green PR, and admins are bound |
-| `blizzard-infra`                                | a direct push to `origin/master`                                   | unprotected — private on a plan without branch protection        |
 | `blizzard-usage`                                | a direct push to `origin/master`                                   | unprotected, and no CI                                           |
 | `winter-planning`                               | a PR, by the steps below                                           | unprotected; CI runs dprint and rumdl                            |
 | the workspace repo                              | a direct push to `origin/master`, always                           | unprotected, by choice                                           |
@@ -166,8 +165,8 @@ A PR-landed repo's work — and any repo's fleet work — lands through a pull r
    `master` moved, rebase again, force-push, and watch again, so what lands is what CI proved. Not `--squash`: it
    rewrites the commit message from the PR title and collapses deliberately separate commits. Afterward the landed
    commits carry new SHAs, so resync the worktree from `origin/master` rather than pushing the old branch again.
-6. **Read post-delivery once it lands** — a landing deploys nothing to the instance, which runs a pinned build;
-   [post-delivery.md](./post-delivery.md) owns what it does owe.
+6. **Read post-delivery once it lands** — a landing deploys nothing; [post-delivery.md](./post-delivery.md) owns what it
+   does owe.
 
 A merge commit (`--merge`) is the exception, not the default: take one only when grouping a multi-commit branch under it
 tells a clearer story than landing the commits flat.
@@ -190,8 +189,6 @@ See [`workspace:/context/winter/worktree-ops.md`](../winter/worktree-ops.md) for
 No deploys and no changelog. A push to `master` publishes two dogfood artifacts: a dev-build wheel as a workflow
 artifact, and a multi-arch hub image to GHCR on the `edge` / `sha-<full-git-sha>` channel. A `v*` tag *is* the release:
 it runs the full suite, publishes the release image tags, and attaches the wheel to a GitHub Release — there is no
-package-index publish. Nothing of this workspace's follows `edge`: its instance runs one pinned build — a release, or a
-dogfood build's `sha-` image and wheel — and reaches one only when the user moves the instance onto it by hand
-([instance.md](./instance.md), [feeding-the-dog.md](./workflows/feeding-the-dog.md)) — neither a push nor a `v*` tag
-deploys anywhere on its own. The tag fan-out and what `latest` tracks are the `blizzard` repo's `docs/versioning.md`.
-See [workflows/release.md](./workflows/release.md) for the sequence.
+package-index publish. Neither a push nor a `v*` tag deploys anywhere on its own. The tag fan-out and what `latest`
+tracks are the `blizzard` repo's `docs/versioning.md`. See [workflows/release.md](./workflows/release.md) for the
+sequence.

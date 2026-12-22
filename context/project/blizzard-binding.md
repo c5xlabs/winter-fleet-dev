@@ -1,66 +1,22 @@
 # This workspace's Blizzard binding
 
 Read before any fleet call. General connection and operating guidance belongs to
-[blizzard-usage](../../.winter/ext/usage/index.md); this page supplies our target, access, and authority.
+[blizzard-usage](../../.winter/ext/usage/index.md); this page supplies how this workspace uses a fleet.
 
-## Target and scope
+## Target and access
 
-| Fact                        | Binding                                                               |
-| --------------------------- | --------------------------------------------------------------------- |
-| Hub / board                 | `https://blizzard.grosscode.net` — production, the real public fleet  |
-| Tenant                      | `paul-gross`, `ten_01M4N8ZW1AXGMFD9WCAFJ1FJZB`                        |
-| Project for this workspace  | `blizzard`                                                            |
-| Other project on this fleet | `winter` — select it only for work on that project                    |
-| Human authentication        | GitHub OAuth through `winter hub login`; reads also require a session |
+This workspace's project on the fleet is `blizzard`. The hub, the tenant and the sign-in are the operator's own and are
+not recorded here: a session that can make fleet calls has them from its operator's setup. Without them, ask the
+operator rather than guessing a target. The workflows here expect that setup to supply `BZ_HUB_URL` and `FLEET_TENANT`.
 
-Use the tenant above explicitly for tenant-scoped calls and the intended project for project-scoped calls.
+Use `winter hub` and `winter runner` for live operations. The workspace's `.winterrc` pins both clients. If a client is
+unavailable, ask the operator for setup rather than borrowing a feature-env or source-checkout binary. The client and
+hub must match in **major version**, and also in **minor version when major is `0`**.
 
-Our operator workflows use these shell bindings:
+## Authority
 
-```bash
-export BZ_HUB_URL=https://blizzard.grosscode.net
-export FLEET_TENANT=ten_01M4N8ZW1AXGMFD9WCAFJ1FJZB
-export HUB_URL="$BZ_HUB_URL" TENANT="$FLEET_TENANT" PROJECT=blizzard
-```
-
-`HUB_URL`, `TENANT`, and `PROJECT` supply the examples in `blizzard-usage`. `BZ_HUB_URL` is the CLI's URL setting;
-`FLEET_TENANT` is our shell convenience, not a CLI setting. Existing workspace workflows pass it as
-`--tenant "$FLEET_TENANT"`.
-
-## Approved CLI and sign-in
-
-Use `winter hub` and `winter runner` for live operations. The workspace's `.winterrc` pins both clients;
-[instance.md](./instance.md#the-native-clients) owns installing and moving them. If a client is unavailable, ask the
-operator for setup rather than borrowing a feature-env or source-checkout binary.
-
-The commands that act on a host's own installation, such as `host`, `init`, `migrate` and `ingest`, exist only in
-`blizzard`; a command whose `--help` is not marked deprecated is one of them. Run them on a runner host's machine from
-its venv, `<instance dir>/.venv/bin/winter-fleet` ([fleet-machines.md](./fleet-machines.md) names each).
-
-The operator CLI and hub must match in **major version**, and also in **minor version when major is `0`**;
-[instance.md](./instance.md#deployed-surface) owns the health probes. Minor-version differences are allowed when major
-is at least `1`. Patch, prerelease, and development-build differences do not block fleet calls. Check the relevant
-command's `--help`; if an operation is unsupported, stop that operation and request a supported invocation or CLI
-upgrade. This is the workspace's version policy for the
-[usage connection check](../../.winter/ext/usage/context/connection.md#check-access-and-scope).
-
-Use our hub URL with the human login flow in
-[usage connection guidance](../../.winter/ext/usage/context/connection.md#check-access-and-scope). Credentials and
-sessions stay outside this repo; the fleet's machine tokens are not operator credentials.
-
-## Machine ownership and authority
-
-`AGENTS.local.md` identifies this session's machine and role. An interactive assistant acts for the operator within the
-user's request; it is not a fleet worker merely because this workspace develops Blizzard.
-
-The runner hosts sit on the operator's own machines, joined by one tailnet; [fleet-machines.md](./fleet-machines.md)
-names them and which holds a host. An **operator session** on any of those machines may operate every runner host — its
-runtime, systemd unit, and collector — over `ssh <machine>`, using that machine's own paths. A **fleet worker** operates
-none of them, whichever machine it runs on. Authorized hub-API work can run from any checkout.
-
-Moving the deployment onto a build moves the hub and every runner host in one sitting, from one orchestrating session:
-moving only some would leave the instance split across builds. Host identities, paths, and the deployment runbook live
-in [instance.md](./instance.md).
+An interactive assistant acts for the operator within the user's request; it is not a fleet worker merely because this
+workspace develops Blizzard. A **fleet worker** never operates a hub or a runner host, whichever machine it runs on.
 
 ## Local policy
 

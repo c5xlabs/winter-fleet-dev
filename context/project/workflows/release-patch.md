@@ -97,12 +97,9 @@ Then [§ Confirm the cut](./release.md#confirm-the-cut) for `vX.Y.P` itself; for
 also confirm `latest` did not move — `vX.Y.P` is not the release marked latest
 (`gh release list --repo c5xlabs/winter-fleet --json tagName,isLatest`).
 
-## 7. Move the instance
+## 7. Offer the move
 
-When the instance runs a release on line `X.Y` — the version the hub reports, per
-[instance.md § Deployed surface](../instance.md#deployed-surface) — offer the user the move onto `vX.Y.P` by the
-[runbook](../instance.md#redeploy--restart-runbook--moving-the-instance-onto-a-release), the instance's binding of
-[release-deploy.md](./release-deploy.md). It moves the hub and every runner host, from one orchestrating session.
+When a deployment of the operator's runs a release on line `X.Y`, offer them the move onto `vX.Y.P`.
 
 ## Don't
 

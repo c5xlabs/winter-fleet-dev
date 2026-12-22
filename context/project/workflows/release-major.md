@@ -6,7 +6,7 @@ the date or slip the date later. A tag itself is always cut by [release.md](./re
 in between runs by [release-train.md](./release-train.md).
 
 **Why.** A major gathers its removals on `master` for a bounded window, and the candidate its line is cut with still
-bakes on the instance for seven days like any other. The window file's keys are the `blizzard` repo's
+bakes on a real deployment for seven days like any other. The window file's keys are the `blizzard` repo's
 `docs/versioning.md` §The hub↔runner skew window's; this procedure does not restate them.
 
 **Scope.** Past 1.0 only, for a major whose date `D` the `blizzard` repo's `docs/versioning.md` §Schedule publishes.
@@ -46,8 +46,8 @@ Each cut the operator asks for while `opening` is set: [release-train.md](./rele
    [release-train.md](./release-train.md#2-cut-the-next-candidate) steps 2.4 and 2.5 read them.
 3. **Tag `v(X+1).0.0-rc.K`**, `K` one more than the highest `git tag -l 'v(X+1).0.0-rc.*'` holds, or `1`: by
    [release.md § Tag and watch](./release.md#tag-and-watch), the mock's at `<mock>` first, `blizzard`'s at the cut
-   commit last; no branch is created. Then [§ Confirm the cut](./release.md#confirm-the-cut), and offer the instance's
-   move as [release-train.md](./release-train.md#2-cut-the-next-candidate) step 2.9 does.
+   commit last; no branch is created. Then [§ Confirm the cut](./release.md#confirm-the-cut), and offer the move as
+   [release-train.md](./release-train.md#2-cut-the-next-candidate) step 2.9 does.
 
 ## 4. Cut the major
 

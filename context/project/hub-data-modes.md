@@ -1,7 +1,6 @@
 # Developing a feature env against hub data
 
-Goal: work in a feature env (`alpha`/`beta`/…) but see realistic — or real — fleet data. What is deployed where, and the
-redeploy runbook, is [instance.md](./instance.md).
+Goal: work in a feature env (`alpha`/`beta`/…) but see realistic — or real — fleet data.
 
 **Do not point board or UI development at the hosted hub, `https://blizzard.grosscode.net`.** It is a **public,
 authenticated, real** fleet driving real work, and a board served by `ng serve` is a *real* client: clicking Pause in it
@@ -11,21 +10,13 @@ hub**; the hosted one is for operator-driven inspection only, using [our fleet b
 
 ## What data is actually reachable
 
-**There is no local hub DB.** The live hub store is on the EC2 host and is not reachable as a file from any checkout —
-but the host ships a full copy of it to S3 every day, which any machine with the `blizzard-prod-admin` profile can pull
-(mode 2). On a machine with a runner host ([instance.md § Where it runs](./instance.md#where-it-runs)), that host's
-`<instance dir>/runner/data/host.db`, holding its runners' rows, is the only live database beside the checkout. On
-`xps`, `~/projects/blizzard-blizzard/hub/data/hub.db` also exists but is a **frozen snapshot** — the fleet as it stood
-at the migration, not as it is. A machine without a runner host has neither.
+The live hub's store is not reachable as a file from any checkout. On a machine that runs a live runner host, that
+host's store holds its runners' rows.
 
-**Hard constraint (runner only, on every runner-host machine):** SQLite is single-writer. The systemd host holds its
-store — `<instance dir>/runner/data/host.db`, under that machine's unit — and runs migrations on boot, so a second
-daemon writing it concurrently risks lock contention / corruption. **Do not point a live feature-env runner at the
-host's store while its unit is up.** This is a data-safety constraint, not a tooling gap — no config mechanism relaxes
-it.
-
-Port 8421 answers **nothing** — on `xps`, the old local hub unit is stopped and disabled. A dev surface still aimed
-there fails to connect rather than quietly reaching the wrong fleet.
+**Hard constraint (runner only):** SQLite is single-writer. A live runner host holds its store and runs migrations on
+boot, so a second daemon writing it concurrently risks lock contention / corruption. **Do not point a feature-env runner
+at a live host's store while that host is up.** This is a data-safety constraint, not a tooling gap — no config
+mechanism relaxes it.
 
 ## Pointing an env at another hub
 
@@ -48,20 +39,17 @@ at different data.
    `BZ_HUB_PORT` band, so `npm start` proxies to it with no extra configuration (`npm start` errors out if the var is
    unset rather than serving a board whose every read 404s). Data is whatever that env's store holds — seed it (mode 2
    or 3) when the empty board is not enough.
-2. **Snapshot hub — real fleet data, zero live risk.** The production host ships a full, consistent copy of its store to
-   S3 daily (and on demand); pull one and host it on a free port, on localhost only:
+2. **Snapshot hub — real fleet data, zero live risk.** With a copy of a hub's store from its operator, host it on a free
+   port, on localhost only:
 
    ```text
-   blizzard-infra/scripts/hub-snapshot.sh pull           # the newest; --fresh takes one first
-   winter-fleet hub init <dest>                          # scaffolds config, migrates the store; never replaces it
-   winter-fleet hub host --dir <dest> --host 127.0.0.1 --port 4599
+   winter-fleet hub init <dir>                           # scaffolds config, migrates the store; never replaces it
+   winter-fleet hub host --dir <dir> --host 127.0.0.1 --port 4599
    ```
 
-   `pull` prints `<dest>` (under `~/.cache/blizzard/hub-snapshots/`) and the hub build that wrote the snapshot — the
-   local `blizzard` must be at or above it, since a hub refuses a store ahead of its code. Then
-   `BZ_HUB_PORT=4599 npm start`. The snapshot is the **whole production store, transcripts included**: keep it on the
-   machine and never bind it beyond localhost. Its sealed hub secrets stay sealed — their key is the host's, not in the
-   store. Retention, layout, and the on-host side are owned by `blizzard-infra:README.md` § Store snapshots.
+   The local `blizzard` must be at or above the build that wrote the copy, since a hub refuses a store ahead of its
+   code. Then `BZ_HUB_PORT=4599 npm start`. A copy is the **whole store, transcripts included**: keep it on the machine
+   and never bind it beyond localhost.
 3. **Seeded mock stack — synthetic worlds.** With the env's services up, from its `blizzard-mock` worktree:
    `uv run blizzard-mock-data starter --env <env>` resets the env and builds the starter world;
    `uv run blizzard-mock-data fixture apply <files> --env <env>` adds what your own fixture files declare; and

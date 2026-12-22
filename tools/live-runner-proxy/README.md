@@ -9,10 +9,10 @@ forwards every request to the live runner, saves the session cookie the login ca
 any later request that arrives without one. Every env's panel (and curl) then points its `/api` at the proxy.
 
 **This is the real fleet.** A panel served through the proxy is a real client of the live runner host its upstream names
-— any of the instance's hosts ([fleet-machines.md](../../context/project/fleet-machines.md)): pausing, cancelling, or
-releasing in it does so on that host, for its runners and both projects. The rule
-[hub-data-modes.md](../../context/project/hub-data-modes.md) sets for the hosted hub applies here in spirit. Use the
-proxy to read live data and to exercise a change you mean to try against it, and never point a fleet env at it.
+— whichever host the operator chose: pausing, cancelling, or releasing in it does so on that host, for its runners and
+both projects. The rule [hub-data-modes.md](../../context/project/hub-data-modes.md) sets for the hosted hub applies
+here in spirit. Use the proxy to read live data and to exercise a change you mean to try against it, and never point a
+fleet env at it.
 
 ## Pieces
 
@@ -32,11 +32,10 @@ with it, which would drop `BZ_LIVE_RUNNER_PROXY_PORT`.
 
 ## Setup, once per machine
 
-1. On this machine, pick a live runner host and write its URL as reached from here — its tailnet origin, from
-   [instance.md](../../context/project/instance.md#the-hosts-and-their-runners):
+1. On this machine, pick a live runner host and write its URL as reached from here:
 
    ```text
-   echo 'https://<machine>.<tailnet>.ts.net:8431' > tools/live-runner-proxy/upstream.local
+   echo 'https://<runner-host-origin>' > tools/live-runner-proxy/upstream.local
    ```
 
 2. On that host's machine, add the proxy's origin as an extra entry to the top-level `public_url` in
@@ -46,10 +45,9 @@ with it, which would drop `BZ_LIVE_RUNNER_PROXY_PORT`.
    public_url = ["<existing canonical origin>", "http://localhost:4500"]
    ```
 
-   Then restart that runner host. That restart interrupts every worker it holds, so follow
-   [post-delivery.md](../../context/project/post-delivery.md#the-restart-is-fleet-wide). The widened set reaches the hub
-   on the host's first tick after the restart. A login attempted before that tick is refused as an unregistered redirect
-   URI.
+   Then restart that runner host. That restart interrupts every worker it holds, so only the operator asks for it. The
+   widened set reaches the hub on the host's first tick after the restart. A login attempted before that tick is refused
+   as an unregistered redirect URI.
 
 3. Start the proxy: `winter service up workspace`. Any `winter service up <env>` also starts it.
 
