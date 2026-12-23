@@ -1,0 +1,354 @@
+main_branch = "master"
+
+# Workspace service-namespace prefix. Injected to every service provider as
+# WINTER_SERVICE_PREFIX, so compose projects are named "wfd-<env>". It differs from
+# winter-dev's "wdv", so both workspaces run on one machine.
+service_prefix = "wfd"
+
+# Per-env port allocation: port base = base_port + index * ports_per_env.
+# 20-per-env spacing from 10000 (alpha=index 1=10020, … zeta=10120, bz1=index 7=10140,
+# … bz16=index 22=10440). The whole range ends at 10979, clear of winter-dev's, which
+# starts at 6000.
+base_port = 10000
+ports_per_env = 20
+
+# Fixed-index env aliases (slots 1..N in list order). The Greek six alpha..zeta
+# (1-6) are the human's pool; bz1..bz16 (7-22) are the fleet's static pools, each
+# shared by one host's runners — the `blizzard` workspace's `envs` in each runner host's
+# own file declares which it uses. Aliasing a name a host leaves undeclared costs nothing.
+# Declaring them as aliases pins each pool to stable, sequential port bands instead
+# of the scattered hash-band slots ad-hoc names would otherwise draw.
+env_aliases = [
+    "alpha", "beta", "gamma", "delta", "epsilon", "zeta",
+    "bz1", "bz2", "bz3", "bz4", "bz5", "bz6", "bz7", "bz8",
+    "bz9", "bz10", "bz11", "bz12", "bz13", "bz14", "bz15", "bz16",
+]
+
+[versions]
+workspace = "0.1.0-rc.2"
+
+[model_tiers.fable]
+opencode = "openai/gpt-6.2-astra"
+
+[model_tiers.opus]
+opencode = "openai/gpt-6.2-sol"
+
+[model_tiers.sonnet]
+opencode = "openai/gpt-6.1-terra"
+
+[model_tiers.haiku]
+opencode = "openai/gpt-6-luna"
+
+[agent_model_overrides.ice-carver]
+claude = { model = "opus", effort = "low" }
+codex = { effort = "low" }
+opencode = { effort = "low" }
+
+[agent_model_overrides.cold-reviewer]
+claude = { effort = "medium" }
+codex = { effort = "medium" }
+opencode = { effort = "medium" }
+
+[agent_model_overrides.plan-reviewer]
+claude = { effort = "medium" }
+codex = { effort = "medium" }
+opencode = { effort = "medium" }
+
+[agent_model_overrides.faceted-reviewer]
+claude = { effort = "medium" }
+codex = { effort = "medium" }
+opencode = { effort = "medium" }
+
+[agent_model_overrides.documentation-reviewer]
+claude = { effort = "low" }
+codex = { model = "gpt-6-luna", effort = "max" }
+opencode = { model = "openai/gpt-6-luna", effort = "max" }
+
+[agent_model_overrides.context-reviewer]
+claude = { effort = "low" }
+codex = { model = "gpt-6.1-terra", effort = "high" }
+opencode = { model = "openai/gpt-6.1-terra", effort = "high" }
+
+[agent_model_overrides.distiller]
+claude = { model = "opus", effort = "high" }
+codex = { model = "gpt-6.1-sol" }
+
+[agent_model_overrides.arctic-explorer]
+codex = { model = "gpt-6-luna" }
+
+[agent_model_overrides.backend-verifier]
+codex = { model = "gpt-6-luna" }
+
+[agent_model_overrides.frontend-verifier]
+claude = { model = "opus", effort = "low" }
+codex = { model = "gpt-6-luna" }
+
+# Dashboard default layout: render the env/repo matrix with repos as rows
+# (envs as columns). `t` cycles layouts live for the session.
+[tui.dashboard]
+layout = "repos-as-rows"
+
+# ---------------------------------------------------------------------------
+# Service orchestration — two built-in providers, each activated by its own
+# .winter/config/service-<backend>/config.toml. The docker provider runs the
+# dockerized daemon (the per-env Postgres); the process-compose provider carries the
+# from-source services (mock forge, hub, runner, web dev servers) plus the
+# workspace-scoped `live-runner-proxy`. `service up` calls docker first, so Postgres
+# is healthy before any from-source service that needs it. Service names are unique
+# across providers, so logs and restart route to the right one.
+# See `winter workspace context guide/service-orchestration`.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Env variable bands (see `winter workspace context env/export`).
+# The env-provisioner resolves these per scope and injects them into service
+# providers. A feature env gets the workspace band unioned with the feature band.
+#
+# Feature-env variables — per-env, resolved against each env's own port base via
+# ${WINTER_PORT_BASE+N} (alpha base 10020, beta 10040, …), so each env gets its own
+# ports from one template. The blizzard verification stack claims a stable slot
+# per service from day one; only BZ_PG_PORT is wired to a live service today
+# (the per-env Postgres in the docker provider), the rest reserve ports for the
+# from-source services that P4-P6 activate.
+# ---------------------------------------------------------------------------
+
+[env.workspace.vars]
+# The live runner auth proxy's port, a workspace-scoped service in
+# .winter/config/service-process-compose/config.toml. A literal outside the port band, because the
+# live runner host declares http://localhost:4500 as a sign-in origin. Its upstream is machine-local, in the
+# gitignored tools/live-runner-proxy/upstream.local; see workspace:/tools/live-runner-proxy/README.md.
+BZ_LIVE_RUNNER_PROXY_PORT = "4500"
+
+[env.feature.vars]
+# Per-env Postgres host port (band +0 → alpha 10020, beta 10040). The docker
+# environment-compose.yaml publishes Postgres on ${BZ_PG_PORT}.
+BZ_PG_PORT     = "${WINTER_PORT_BASE+0}"
+# Mock GitHub forge port (band +1 → alpha 10021). LIVE as of P4 — the forge slot
+# in .winter/config/service-process-compose/config.toml binds it.
+BZ_FORGE_PORT  = "${WINTER_PORT_BASE+1}"  # mock GitHub forge (P4)
+# blizzard hub / runner ports (band +2 / +3). LIVE as of P6 — the hub and runner
+# slots in .winter/config/service-process-compose/config.toml bind them.
+BZ_HUB_PORT    = "${WINTER_PORT_BASE+2}"  # blizzard hub (P5/P6)
+BZ_RUNNER_PORT = "${WINTER_PORT_BASE+3}"  # blizzard runner (P6)
+# Angular dev-server ports (band +4 / +5) — the HMR surface for the two web apps.
+# Each daemon serves its own built bundle beside its API on its own port above; these
+# are the `ng serve` twins that rebuild on save. Two ports because there are two apps
+# aimed at two different daemons: the hub board proxies /api to BZ_HUB_PORT, the runner
+# panel to BZ_RUNNER_PORT (blizzard:web/proxy.conf.{hub,runner}.js). Bound by the
+# web-hub / web-runner slots in .winter/config/service-process-compose/config.toml.
+BZ_HUB_WEB_PORT    = "${WINTER_PORT_BASE+4}"  # `ng serve hub` — the board's HMR port
+BZ_RUNNER_WEB_PORT = "${WINTER_PORT_BASE+5}"  # `ng serve runner` — the panel's HMR port
+# The workshop — Storybook over the fleet kit (band +6). Needs no daemon; it compiles the
+# worktree's own web source, so a feature env's workshop shows that env's kit.
+BZ_STORYBOOK_PORT = "${WINTER_PORT_BASE+6}"
+# The runner panel served against the LIVE runner through the live runner proxy (band +7) — started
+# by hand with tools/live-runner-proxy/panel.sh, never by `service up`, so no fleet env reaches it.
+BZ_RUNNER_LIVE_WEB_PORT = "${WINTER_PORT_BASE+7}"
+# The hub URL the runner reconciliation loop points at (same host, band +2). Read by
+# `winter-fleet runner init`'s scaffold (RunnerConfig, BZ_HUB_URL).
+BZ_HUB_URL     = "http://127.0.0.1:${BZ_HUB_PORT}"
+# Connection string for the per-env Postgres — interpolates the env's own
+# BZ_PG_PORT (rendered above, already resolved) against the fixed bootstrap
+# credentials/db (blizzard/blizzard) created by the postgres container.
+DATABASE_URL   = "postgresql://blizzard:blizzard@localhost:${BZ_PG_PORT}/blizzard"
+# Fixture-workspace scratch root — shared by the mock forge and the
+# `blizzard-mock-fixture` scaffold so they agree on ONE git truth. The forge fronts the same
+# bare origins the fixture workspace pushes to; both derive the per-env origins
+# directory from this root plus WINTER_ENV. Disposable, so it sits under the
+# system temp dir (not the workspace tree), under this workspace's own name so
+# no other workspace's env of the same name shares it. The fixture CLI reads
+# BLIZZARD_MOCK_SCRATCH_ROOT; the forge reads BZ_FORGE_REPOS_DIR.
+BLIZZARD_MOCK_SCRATCH_ROOT = "/tmp/winter-fleet-dev/fixtures"
+BZ_FORGE_REPOS_DIR = "${BLIZZARD_MOCK_SCRATCH_ROOT}/${WINTER_ENV}/origins"
+# The winter workspace the runner's provider drives — the per-env blizzard-mock
+# fixture workspace (bare file:// origins + a real winter workspace), minted by
+# `blizzard-mock-fixture` under the same scratch root (one git truth). Read by
+# runner-host.sh, which declares the env's `[[workspace]]` from these three itself,
+# not through `winter-fleet runner init`'s scaffold; the runner acquires its inner env
+# pool (BZ_WORKSPACE_ENVS) inside it.
+BZ_WORKSPACE_ROOT = "${BLIZZARD_MOCK_SCRATCH_ROOT}/${WINTER_ENV}/workspace"
+BZ_WORKSPACE_ENVS = "e1"          # the provider's static inner env pool (D-062)
+BZ_BASE_BRANCH    = "main"        # the origins' default branch the fixture seeds
+# Where the runner's transcript reader and mock-claude-code's transcript writer
+# both look for a session's JSONL file (a sibling scratch dir of origins/workspace
+# above, one git truth). Left unset, the runner falls back to the developer's real
+# ~/.claude/projects — pinning it per env keeps a feature env's mock-minted
+# transcripts out of that real store.
+BZ_TRANSCRIPTS_ROOT = "${BLIZZARD_MOCK_SCRATCH_ROOT}/${WINTER_ENV}/transcripts"
+# Per-env runtime roots for the mock forge, hub, and runner (sqlite stores + scaffolded
+# config), under the env's own ignored `.winter/state/` — on disk, not the tmpfs
+# /tmp, where a hub store holding a copy of real data would sit in RAM. The
+# workspace root comes from a command entry (it runs at the workspace root, and
+# only on `service up`), since the token grammar carries no workspace path.
+BZ_WORKSPACE_DIR  = { command = "pwd" }
+BZ_FORGE_RUNTIME  = "${BZ_WORKSPACE_DIR}/${WINTER_ENV}/.winter/state/forge"
+BZ_HUB_RUNTIME    = "${BZ_WORKSPACE_DIR}/${WINTER_ENV}/.winter/state/hub"
+BZ_RUNNER_RUNTIME = "${BZ_WORKSPACE_DIR}/${WINTER_ENV}/.winter/state/runner"
+# Unfences the mock coding-harness façade the runner spawns (mock-claude-code). The
+# companion marker file is dropped in the fixture tree when it is minted (the
+# acceptance loop / `blizzard-mock-fixture`). Harmless on the other panes.
+BLIZZARD_MOCK_HARNESS_FENCE = "1"
+# A worker child gets only the runner's allowlisted environment, so the fence and the
+# env's transcripts root reach the façade only when named in `[worker] env_passthrough`;
+# `runner init` (re-run by runner-host.sh on every `up`) seeds that list from here.
+BZ_RUNNER_ENV_PASSTHROUGH = "BLIZZARD_MOCK_HARNESS_FENCE,BZ_TRANSCRIPTS_ROOT"
+
+# ---------------------------------------------------------------------------
+# Provisioning — `winter workspace provision <env>` brings a feature env to a working
+# state. blizzard-mock is a uv project; sync its virtualenv in the env's
+# worktree so `uv run blizzard-mock-forge` (the forge service) and the mock
+# CLIs resolve. Scoped to the blizzard-mock worktree; other repos gain their
+# own handlers as later phases (P5+) land.
+#
+# Every `uv` below is invoked through `mise exec --` deliberately. Winter runs on
+# the host's ambient uv, and every handler subprocess it spawns inherits that
+# PATH, so a bare `uv` is whatever version the machine happens to carry rather
+# than the provisioned project's own. blizzard pins its uv in mise.toml and
+# enforces it with `[tool.uv] required-version`; any other uv refuses the pin,
+# the dependency sub-target aborts, and no env can be prepared — so the fleet
+# claims nothing. `mise exec --` resolves the toolchain from the handler's own
+# worktree, which is where each project's mise.toml pin lives.
+#
+# `mise trust` leads both handlers because mise's trust store is keyed by
+# absolute path, so every freshly-init'd env's worktrees are untrusted and mise
+# refuses to parse their mise.toml at all — provision aborts at the first
+# handler with "Config files ... are not trusted". Trusting by hand does not
+# scale past the envs that happen to exist today; running it here trusts each
+# worktree the first time it is provisioned. Idempotent and instant, so it costs
+# nothing on the warm path.
+# ---------------------------------------------------------------------------
+
+[[provision.dependency]]
+scope = "feature-environment"
+project = "blizzard-mock"
+apply = ["mise trust --quiet", "mise exec -- uv sync"]
+
+# blizzard (P5) is a uv project with an Angular frontend under web/. Sync the
+# Python virtualenv (daemons, CLI, `winter-fleet-export-openapi`) and install the
+# frontend node_modules so `mise run gate` / `mise run build` resolve in the
+# worktree. Array form: `uv sync` in the worktree root, then the guarded npm
+# step in web/. The npm step is left unwrapped, so it runs on the
+# ambient node and not the one blizzard's `[tools]` pins.
+#
+# The npm step is guarded by a lockfile-hash stamp, mirroring blizzard's own
+# `scripts/ci-gate.sh`. Provision runs on every acquire inside a bounded tick, and
+# npm costs minutes on this tree whatever it is asked to do — measured here, `npm
+# ci` 4m09s and `npm install` 3m25s *with nothing to install*. Ungated, provision
+# was killed part-way every acquire and the fleet claimed nothing. Not running npm
+# at all is the only thing that fits, so the stamp is what makes the skip safe:
+# the install is a pure function of the lockfile, and the stamp lives inside
+# node_modules, so it is gone whenever the tree is. It is removed before an
+# install and written only after one succeeds, so a killed install leaves no stamp
+# and the next acquire reinstalls rather than trusting a partial tree.
+#
+# Two known gaps, both needing work beyond this handler. A cold install (changed
+# lockfile, fresh worktree) still exceeds the tick's budget and is destructive,
+# since `npm ci` deletes before it installs. And an acquire hard-resets the
+# tracked lockfile, which the stamp does not observe, so a tenant that mutated
+# node_modules can leave a tree the stamp still calls current.
+[[provision.dependency]]
+scope = "feature-environment"
+project = "blizzard"
+apply = [
+  "mise trust --quiet",
+  "mise exec -- uv sync",
+  '''cd web && LOCK_HASH="$(sha256sum package-lock.json | cut -d' ' -f1)" && STAMP="node_modules/.package-lock-hash" && if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$LOCK_HASH" ]; then echo "OK: node_modules matches package-lock.json — skipping npm ci."; else rm -f "$STAMP" && npm ci && printf '%s' "$LOCK_HASH" > "$STAMP"; fi''',
+]
+
+# ---------------------------------------------------------------------------
+# Project repositories — worktreed into every feature environment.
+# ---------------------------------------------------------------------------
+
+[[project_repository]]
+name = "blizzard"
+url = "git@github.com:c5xlabs/winter-fleet.git"
+
+[[project_repository]]
+name = "blizzard-context"
+url = "git@github.com:c5xlabs/winter-fleet-context.git"
+
+[[project_repository]]
+name = "blizzard-usage"
+url = "git@github.com:c5xlabs/winter-fleet-usage.git"
+
+[[project_repository]]
+name = "blizzard-mock"
+url = "git@github.com:c5xlabs/winter-fleet-mock.git"
+
+# winter-planning is worktreed so a chunk can amend the product intent its build departs from;
+# a worker edits only `projects/fleet/`. The read-only copy at .winter/ext/planning stays below.
+[[project_repository]]
+name = "winter-planning"
+url = "git@github.com:c5xlabs/winter-planning.git"
+
+# ---------------------------------------------------------------------------
+# Standalone repositories — winter extensions, cloned once under .winter/ext/.
+# The winter-* extensions are the same repos winter-dev installs.
+# blizzard-context is additionally installed as an extension so its conventions
+# load into every agent context (it also appears as a project repo above, for
+# editing through the feature-environment flow).
+# ---------------------------------------------------------------------------
+
+[[standalone_repository]]
+name = "winter-canon"
+url = "git@github.com:c5xlabs/winter-canon.git"
+path = ".winter/ext/canon"
+
+[[standalone_repository]]
+name = "winter-context"
+url = "git@github.com:c5xlabs/winter-context.git"
+path = ".winter/ext/winter-context"
+
+[[standalone_repository]]
+name = "winter-github"
+url = "git@github.com:c5xlabs/winter-github.git"
+path = ".winter/ext/github"
+
+[[standalone_repository]]
+name = "winter-workflow"
+url = "git@github.com:paul-gross/winter-workflow.git"
+path = ".winter/ext/workflow"
+
+[[standalone_repository]]
+name = "blizzard-context"
+url = "git@github.com:c5xlabs/winter-fleet-context.git"
+path = ".winter/ext/context"
+
+[[standalone_repository]]
+name = "blizzard-usage"
+url = "git@github.com:c5xlabs/winter-fleet-usage.git"
+path = ".winter/ext/usage"
+
+# winter-planning holds the suite's product intent; blizzard's is under `projects/fleet/`.
+# This is the current copy agents and skills load when planning; edits go through a feature
+# env's winter-planning worktree, never this copy.
+[[standalone_repository]]
+name = "winter-planning"
+url = "git@github.com:c5xlabs/winter-planning.git"
+path = ".winter/ext/planning"
+load = "lazy"
+entry = ["README.md"]
+
+# winter-context-planning governs what goes in a requirements repo — the `planning:` rules for
+# epics, requirements, specs, and slices that winter-planning's content is written to.
+[[standalone_repository]]
+name = "winter-context-planning"
+url = "git@github.com:c5xlabs/winter-context-planning.git"
+path = ".winter/ext/planning-context"
+
+# `blizzard-mock`'s two long READMEs are human-facing docs for the fixture
+# harness and its mock-data corpus, over the file-size check's reference
+# threshold. That threshold stands in for an agent's context budget and neither
+# file is in the injected `@import` graph. `blizzard-mock` carries no
+# `winter-ext.toml` to say so for itself, so the rule sits here — narrowed to
+# the one check, so every other convention stays live in both files.
+[lint.ignore.repo."blizzard-mock".checks]
+file-size = [
+  "src/blizzard_mock/harness/README.md",
+  "src/blizzard_mock/mock_data/README.md",
+]
+
+[lint.ignore.repo."winter-planning".checks]
+# Its plans describe files in other repositories, often at paths that a later
+# slice moves, so a raw path there is a description and not a pointer to follow.
+path-notation = "**"

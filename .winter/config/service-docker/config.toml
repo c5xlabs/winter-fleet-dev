@@ -1,0 +1,39 @@
+# Declarative manifest for the built-in docker service provider.
+# See `winter workspace context guide/service-orchestration` for its keys.
+#
+# Scaffolded for the blizzard verification stack. blizzard's verification model
+# (blizzard-context:/verification/blizzard.md) runs each feature env's
+# stack fully isolated so parallel envs verify in parallel — so Postgres is
+# PER-ENV, not a workspace singleton: every feature env gets its own container on
+# its own band port. Container/network/volume namespacing is automatic via
+# COMPOSE_PROJECT_NAME = <prefix>-<env> (wfd-alpha, wfd-beta, …), so alpha and
+# beta coexist with zero collisions. A real pg healthcheck makes
+# `winter workspace service up <env> --wait` a genuine readiness gate.
+
+# COMPOSE_PROJECT_NAME prefix (per-env project = <prefix>-<env>) comes from the
+# workspace-level `service_prefix` config, injected as WINTER_SERVICE_PREFIX on
+# every dispatch action — so it resolves to `wfd` here (wfd-alpha, wfd-beta). No
+# `project_prefix` override needed.
+
+# Only per-env services are declared here, so only the per-env compose file is
+# set; this provider owns no workspace singletons, so no workspace_compose_file
+# (its workspace scope is empty, and every action on it succeeds and does nothing).
+environment_compose_file = "environment-compose.yaml"
+
+# --- Per-env Postgres ------------------------------------------------------
+# scope defaults to "project" → one container per feature env in wfd-<env>,
+# auto-named wfd-<env>-postgres-1. Host port comes from the injected feature
+# band var ${BZ_PG_PORT} (WINTER_PORT_BASE+0 → alpha 10020, beta 10040); see
+# [env.feature.vars] in workspace:/.winter/config.toml. The compose service key
+# `postgres` matches this name so partial up/down and status route correctly.
+[[service]]
+name = "postgres"
+# scope = "project"  # default — per-env in wfd-<env>
+
+# ---------------------------------------------------------------------------
+# The other per-env services (mock GitHub forge, blizzard hub, blizzard runner,
+# the web dev servers, storybook) run FROM SOURCE under
+# the process-compose provider, not docker — their slots live in
+# workspace:/.winter/config/service-process-compose/config.toml. Only the
+# dockerized Postgres daemon lives here.
+# ---------------------------------------------------------------------------

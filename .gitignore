@@ -1,0 +1,34 @@
+# Local-only winter config (git identity, machine-specific overrides)
+/.winter/config.local.toml
+
+# Machine-local env-index registry — never committed (tracks index assignments per machine)
+/.winter/state.toml
+
+# Auto-managed by `winter workspace setup` — extension list imported from AGENTS.md
+/AGENTS.winter.md
+
+# User/machine-specific overrides imported from AGENTS.md
+/AGENTS.local.md
+
+# Per-session artifacts the winter-workflow skills generate (plans, phase docs, harness scores,
+# review manifests, retrospectives). Winter's own output, not repo deliverables, so this workspace
+# does not track them; see `winter-workflow:/methodology/artifact-storage.md`.
+/.winter/scores/
+/.winter/manifests/
+/.winter/workflows/
+/.winter/retrospectives/
+
+# Fleet-worker scratch files (drafts, notes) — the graph prompts route these to the directory
+# `winter workspace inspect path scratch` prints instead of loose files in environment roots.
+/.winter/scratch/
+
+# The process-compose provider's runtime state for the workspace scope (socket, lock,
+# generated config, daemon and service logs). Feature-env state lives under the
+# env's own ignored directory; the workspace scope's lands at the workspace root.
+/.winter/process-compose/
+
+# Records the fleet runner keeps beside the environments it prepares
+/.blizzard-manifests/
+
+# The live runner proxy's machine-local upstream URL (tools/live-runner-proxy/README.md).
+/tools/live-runner-proxy/upstream.local
