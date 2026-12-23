@@ -91,6 +91,11 @@ codex = { model = "gpt-6-luna" }
 layout = "repos-as-rows"
 standalone_max_rows = 30
 
+# The same file-size limits as winter-dev, for the `file-size` check.
+[core_checks.file_size]
+injected_bytes = 100000
+reference_bytes = 100000
+
 # ---------------------------------------------------------------------------
 # Service orchestration — two built-in providers, each activated by its own
 # .winter/config/service-<backend>/config.toml. The docker provider runs the
@@ -336,18 +341,6 @@ path = ".winter/ext/winter-fleet-usage"
 name = "blizzard-context"
 url = "git@github.com:c5xlabs/winter-fleet-context.git"
 path = ".winter/ext/winter-fleet-context"
-
-# `blizzard-mock`'s two long READMEs are human-facing docs for the fixture
-# harness and its mock-data corpus, over the file-size check's reference
-# threshold. That threshold stands in for an agent's context budget and neither
-# file is in the injected `@import` graph. `blizzard-mock` carries no
-# `winter-ext.toml` to say so for itself, so the rule sits here — narrowed to
-# the one check, so every other convention stays live in both files.
-[lint.ignore.repo."blizzard-mock".checks]
-file-size = [
-  "src/blizzard_mock/harness/README.md",
-  "src/blizzard_mock/mock_data/README.md",
-]
 
 [lint.ignore.repo."winter-planning".checks]
 # Its plans describe files in other repositories, often at paths that a later
