@@ -6,5 +6,5 @@ Compare the final diff in every affected repository with the
 harness prose. Identify missing companion changes and any outstanding checks by repository and method.
 
 Apply the [fleet rows](../../../.winter/ext/winter-fleet-context/verification/blizzard/pre-release.md) for Blizzard and
-the [harness pre-release expectations](../../../.winter/ext/winter-fleet-context/CONTRIBUTING.md) for
-`blizzard-context`.
+the [harness pre-release expectations](../../../.winter/ext/winter-fleet-context/verifiability.md#what-a-change-owes)
+for `blizzard-context`.
