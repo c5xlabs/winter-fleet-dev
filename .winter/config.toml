@@ -25,7 +25,7 @@ env_aliases = [
 ]
 
 [versions]
-workspace = "0.1.0-rc.2"
+workspace = "0.1.0-rc.3"
 
 [model_tiers.fable]
 opencode = "openai/gpt-6.2-astra"
