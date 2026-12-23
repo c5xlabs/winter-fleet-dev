@@ -1,7 +1,7 @@
 # Verification
 
 How a change to this repository is shown to work. Parent: [AGENTS.md](../../AGENTS.md). A change to a project developed
-here is verified by [blizzard-context](../../.winter/ext/context/verification/index.md) instead.
+here is verified by [blizzard-context](../../.winter/ext/winter-fleet-context/verification/index.md) instead.
 
 | File                     | When to read                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------- |

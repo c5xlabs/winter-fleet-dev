@@ -1,7 +1,7 @@
 # This workspace's Blizzard binding
 
 Read before any fleet call. General connection and operating guidance belongs to
-[blizzard-usage](../../.winter/ext/usage/index.md); this page supplies how this workspace uses a fleet.
+[blizzard-usage](../../.winter/ext/winter-fleet-usage/index.md); this page supplies how this workspace uses a fleet.
 
 ## Target and access
 

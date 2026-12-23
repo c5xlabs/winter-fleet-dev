@@ -113,9 +113,9 @@ deployment step, a protection rule on the new check — is **blocked by** it.
 ## Checks before pushing
 
 `blizzard-context` owns what a change is held to and how it is proven: its
-[standards](../../.winter/ext/context/standards/index.md) rules, and its
-[verification matrix](../../.winter/ext/context/verification/blizzard.md) for the per-component commands and the tiers
-each change owes. Run the checks for the repo you touched before you push.
+[standards](../../.winter/ext/winter-fleet-context/standards/index.md) rules, and its
+[verification matrix](../../.winter/ext/winter-fleet-context/verification/blizzard.md) for the per-component commands
+and the tiers each change owes. Run the checks for the repo you touched before you push.
 
 CI runs the merge gate on a pull request to `master` and again on push to `master`. A by-hand PR waits on it before
 landing. A `hotfix/` PR waits only on lint, and a direct push waits on nothing — the push workflow reports what it

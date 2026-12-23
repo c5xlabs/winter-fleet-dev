@@ -84,9 +84,12 @@ claude = { model = "opus", effort = "low" }
 codex = { model = "gpt-6-luna" }
 
 # Dashboard default layout: render the env/repo matrix with repos as rows
-# (envs as columns). `t` cycles layouts live for the session.
+# (envs as columns). `t` cycles layouts live for the session. Show every standalone below.
+# A [tui.dashboard] table in .winter/config.local.toml replaces this one instead of adding
+# to it, so repeat what it should keep.
 [tui.dashboard]
 layout = "repos-as-rows"
+standalone_max_rows = 30
 
 # ---------------------------------------------------------------------------
 # Service orchestration — two built-in providers, each activated by its own
@@ -276,23 +279,21 @@ name = "blizzard-mock"
 url = "git@github.com:c5xlabs/winter-fleet-mock.git"
 
 # winter-planning is worktreed so a chunk can amend the product intent its build departs from;
-# a worker edits only `projects/fleet/`. The read-only copy at .winter/ext/planning stays below.
+# a worker edits only `projects/fleet/`. The installed copy at .winter/ext/winter-planning stays below.
 [[project_repository]]
 name = "winter-planning"
 url = "git@github.com:c5xlabs/winter-planning.git"
 
 # ---------------------------------------------------------------------------
-# Standalone repositories — winter extensions, cloned once under .winter/ext/.
-# The winter-* extensions are the same repos winter-dev installs.
-# blizzard-context is additionally installed as an extension so its conventions
-# load into every agent context (it also appears as a project repo above, for
-# editing through the feature-environment flow).
+# Standalone repositories — winter extensions, cloned once under .winter/ext/, each in a
+# folder named for its repository. winter-dev and winter-fleet-dev share this list, in
+# this order, and winter-fleet-dev adds the last; keep the shared part the same in both.
 # ---------------------------------------------------------------------------
 
 [[standalone_repository]]
 name = "winter-canon"
 url = "git@github.com:c5xlabs/winter-canon.git"
-path = ".winter/ext/canon"
+path = ".winter/ext/winter-canon"
 
 [[standalone_repository]]
 name = "winter-context"
@@ -300,41 +301,41 @@ url = "git@github.com:c5xlabs/winter-context.git"
 path = ".winter/ext/winter-context"
 
 [[standalone_repository]]
+name = "winter-context-planning"
+url = "git@github.com:c5xlabs/winter-context-planning.git"
+path = ".winter/ext/winter-context-planning"
+
+# The suite's product intent. This is the installed copy agents load when planning; edits go
+# through a feature environment's worktree, never this copy.
+[[standalone_repository]]
+name = "winter-planning"
+url = "git@github.com:c5xlabs/winter-planning.git"
+path = ".winter/ext/winter-planning"
+load = "lazy"
+entry = ["README.md"]
+
+[[standalone_repository]]
 name = "winter-github"
 url = "git@github.com:c5xlabs/winter-github.git"
-path = ".winter/ext/github"
+path = ".winter/ext/winter-github"
 
 [[standalone_repository]]
 name = "winter-workflow"
 url = "git@github.com:paul-gross/winter-workflow.git"
-path = ".winter/ext/workflow"
+path = ".winter/ext/winter-workflow"
 
-[[standalone_repository]]
-name = "blizzard-context"
-url = "git@github.com:c5xlabs/winter-fleet-context.git"
-path = ".winter/ext/context"
-
+# Keeps its former name, which `blizzard-usage:/…` references resolve by.
 [[standalone_repository]]
 name = "blizzard-usage"
 url = "git@github.com:c5xlabs/winter-fleet-usage.git"
-path = ".winter/ext/usage"
+path = ".winter/ext/winter-fleet-usage"
 
-# winter-planning holds the suite's product intent; blizzard's is under `projects/fleet/`.
-# This is the current copy agents and skills load when planning; edits go through a feature
-# env's winter-planning worktree, never this copy.
+# Fleet only: the conventions its projects are held to, loaded into every agent context. Also a
+# project above, for editing. Keeps its former name, which `blizzard-context:/…` references resolve by.
 [[standalone_repository]]
-name = "winter-planning"
-url = "git@github.com:c5xlabs/winter-planning.git"
-path = ".winter/ext/planning"
-load = "lazy"
-entry = ["README.md"]
-
-# winter-context-planning governs what goes in a requirements repo — the `planning:` rules for
-# epics, requirements, specs, and slices that winter-planning's content is written to.
-[[standalone_repository]]
-name = "winter-context-planning"
-url = "git@github.com:c5xlabs/winter-context-planning.git"
-path = ".winter/ext/planning-context"
+name = "blizzard-context"
+url = "git@github.com:c5xlabs/winter-fleet-context.git"
+path = ".winter/ext/winter-fleet-context"
 
 # `blizzard-mock`'s two long READMEs are human-facing docs for the fixture
 # harness and its mock-data corpus, over the file-size check's reference

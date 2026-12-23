@@ -57,13 +57,15 @@ Standalone repos in `.winter/config.toml` are installed once under `.winter/ext/
 - **[winter-context](https://github.com/c5xlabs/winter-context)** — shared engineering governance
 - **[winter-context-planning](https://github.com/c5xlabs/winter-context-planning)** — product and engineering planning
   governance
-- **[winter-github](https://github.com/c5xlabs/winter-github)** — GitHub issue tooling
 - **[winter-planning](https://github.com/c5xlabs/winter-planning)** — suite product planning
+- **[winter-github](https://github.com/c5xlabs/winter-github)** — GitHub issue tooling
 - **[winter-workflow](https://github.com/paul-gross/winter-workflow)** — the build skills and agents this workspace's
   conventions call for
-- **[winter-fleet-context](https://github.com/c5xlabs/winter-fleet-context)** and
-  **[winter-fleet-usage](https://github.com/c5xlabs/winter-fleet-usage)** — installed copies of the project repos
+- **[winter-fleet-usage](https://github.com/c5xlabs/winter-fleet-usage)** — guidance for using Winter Fleet
+- **[winter-fleet-context](https://github.com/c5xlabs/winter-fleet-context)** — the fleet's own conventions
 
+winter-dev installs the same list in the same order, without the last. `winter-planning`, `winter-fleet-usage`, and
+`winter-fleet-context` are also project repos; their installed copies are updated independently of feature worktrees.
 The Docker and process-compose service providers are built into the workspace CLI.
 
 ### Private repositories
@@ -71,21 +73,17 @@ The Docker and process-compose service providers are built into the workspace CL
 The workspace works without these. If you can read them, declare them in the gitignored `.winter/config.local.toml`:
 
 ```toml
-[[standalone_repository]]
+[[project_repository]]
 name = "winter-strategy"
 url = "git@github.com:c5xlabs/winter-strategy.git"
-path = ".winter/ext/strategy"
 
 [[project_repository]]
 name = "blizzard-infra"
 url = "git@github.com:paul-gross/blizzard-infra.git"
 main_branch = "master"
-
-[[standalone_repository]]
-name = "blizzard-infra"
-url = "git@github.com:paul-gross/blizzard-infra.git"
-path = ".winter/ext/infra"
 ```
+
+Setup lists `blizzard-infra` in the generated `AGENTS.winter.md`, which sends agents to its operator docs.
 
 Run `winter workspace setup` after changing the repository declarations.
 

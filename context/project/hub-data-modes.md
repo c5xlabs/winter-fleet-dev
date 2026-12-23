@@ -6,7 +6,7 @@ Goal: work in a feature env (`alpha`/`beta`/…) but see realistic — or real �
 authenticated, real** fleet driving real work, and a board served by `ng serve` is a *real* client: clicking Pause in it
 pauses a real chunk, over the internet, against a hub other people can see. UI work runs against a **local, non-live
 hub**; the hosted one is for operator-driven inspection only, using [our fleet binding](./blizzard-binding.md) and
-[usage connection guidance](../../.winter/ext/usage/context/connection.md).
+[usage connection guidance](../../.winter/ext/winter-fleet-usage/context/connection.md).
 
 ## What data is actually reachable
 
