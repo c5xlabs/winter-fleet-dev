@@ -45,7 +45,7 @@ codex = { effort = "low" }
 opencode = { effort = "low" }
 
 [agent_model_overrides.cold-reviewer]
-claude = { effort = "medium" }
+claude = { model = "sonnet", effort = "medium" }
 codex = { effort = "medium" }
 opencode = { effort = "medium" }
 
@@ -55,7 +55,7 @@ codex = { effort = "medium" }
 opencode = { effort = "medium" }
 
 [agent_model_overrides.faceted-reviewer]
-claude = { effort = "medium" }
+claude = { model = "sonnet", effort = "medium" }
 codex = { effort = "medium" }
 opencode = { effort = "medium" }
 
@@ -80,7 +80,7 @@ codex = { model = "gpt-6-luna" }
 codex = { model = "gpt-6-luna" }
 
 [agent_model_overrides.frontend-verifier]
-claude = { model = "opus", effort = "low" }
+claude = { model = "sonnet", effort = "medium" }
 codex = { model = "gpt-6-luna" }
 
 # Dashboard default layout: render the env/repo matrix with repos as rows
