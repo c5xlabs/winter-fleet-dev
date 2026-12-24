@@ -1,5 +1,5 @@
 [versions]
 # `winter workspace` follows the pin in .winter/config.toml, which wins over this one; keep the two the same.
-workspace = "0.1.0-rc.3"
+workspace = "0.1.0-rc.4"
 hub = "0.7.0"
 runner = "0.7.0"
