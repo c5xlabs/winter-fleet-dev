@@ -153,6 +153,14 @@ candidate's suite proof but rebuilds, republishes and reinstalls the clients, so
   candidate set aside ([release-train.md](./release-train.md#1-promote-or-set-aside)) — a first line opening
   `**Set aside.**`, the rest of the body as published.
 
+## Document the release
+
+A stable release is finished when its documentation is live. Once `vX.Y.Z` is confirmed, publish the documentation for
+it the same day, by
+[Documenting a release](https://github.com/c5xlabs/sites/blob/master/context/documentation.md#documenting-a-release) in
+`c5xlabs/sites`. It covers the imported pages, the hand-written pages the release makes wrong, and the check of the live
+site. A candidate, and a patch to a line below the highest stable version, change nothing there.
+
 ## A red run
 
 Repair forward: a further candidate (`-rc.K+1`), or the next patch, each at a cut commit of its own on the branch the

@@ -69,7 +69,7 @@ Check, in order:
 **Promote.** By [release.md § Promoting a candidate](./release.md#promoting-a-candidate): `vX.Y.0` in `blizzard-mock` at
 the commit its `vX.Y.0-rc.K` peels to, then in `blizzard` at the commit its `vX.Y.0-rc.K` peels to; then
 [§ Confirm the cut](./release.md#confirm-the-cut). The run's `proof` job must report the proof borrowed; a refusal there
-is a red run ([§ A red run](./release.md#a-red-run)).
+is a red run ([§ A red run](./release.md#a-red-run)). Then [§ Document the release](./release.md#document-the-release).
 
 **Set aside.** Push no tag. Once step 2 has run, prepend to the candidate's GitHub Release body a first line reading
 `**Set aside.**`, saying its minor has no stable release and naming `X.N`, step 2's version, as the minor that
