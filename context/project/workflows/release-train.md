@@ -115,7 +115,8 @@ names as 1.0's ([release-major.md](./release-major.md)). Call it `X.N.0` below.
    earlier would ship and retire in one line: edit its `removes-in` instead. Then dry-run the cut —
    `uv run winter-fleet-change-notes cut X.N.0` in a throwaway worktree of `origin/master` — and land a note for any
    compat finding it says no breaking note names, judged by `blizzard-context:/workflows/judging-a-break.md`.
-3. **The cut commit**, `X.N.0`, against `master`, by [release.md § The cut commit](./release.md#the-cut-commit).
+3. **The cut commit**, `X.N.0`, against `master`, by [release.md § The cut commit](./release.md#the-cut-commit), once
+   [§ Before cutting](./release.md#before-cutting) holds.
 4. **Its `push` run is green.** The landed cut commit `<cut>` (`origin/master`'s commit carrying `Release-Cut: X.N.0`):
    `gh run list --repo c5xlabs/winter-fleet --workflow push.yml --commit <cut> --json databaseId,status,conclusion`,
    then `gh run watch <run-id> --repo c5xlabs/winter-fleet --exit-status`. Red is a stop: fix forward on `master`, then

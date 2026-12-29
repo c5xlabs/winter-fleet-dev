@@ -14,6 +14,9 @@ only on a stable one.
   breaking, and the supported hub↔runner skew; pick there, never restate it.
 - Let the cut pull request prove the full suite, including e2e, the full crash sweep, the journey, both container
   smokes, and the upgrade rehearsal. These checks run on the pull request; no separate local tier run is required.
+- On a [marked tree](#a-marked-tree), start `client-packages` by hand on the branch to be released, a few days before
+  its candidate is cut, and cut only once all four targets are green on it: a pull request into `master` builds no Mac.
+  `fleet-cli:release-evidence` (`blizzard-context:/verification/blizzard/commands/fleet-cli.md`) gives the command.
 - For a release that opens a line (`X.Y.0` before 1.0, `X.0.0` after), preview the crossing with
   `uv run winter-fleet-change-notes guide <line>` — the `blizzard` repo's `changes/README.md` §Cutting and rendering
   owns what it reads and refuses.
